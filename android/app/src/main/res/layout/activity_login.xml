@@ -37,7 +37,7 @@
                 android:text="@string/language_en" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
-        <!-- Theme switcher: device / light / dark -->
+        <!-- Mode switcher: device / light / dark -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -50,7 +50,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_marginEnd="6dp"
-                android:contentDescription="@string/theme_label"
+                android:contentDescription="@string/mode_label"
                 android:src="@drawable/ic_theme"
                 app:tint="?attr/colorOnSurfaceVariant" />
 
@@ -66,21 +66,21 @@
                     style="@style/Widget.SaifCulus.ToggleButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/theme_system" />
+                    android:text="@string/mode_device" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnThemeLight"
                     style="@style/Widget.SaifCulus.ToggleButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/theme_light" />
+                    android:text="@string/mode_light" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnThemeDark"
                     style="@style/Widget.SaifCulus.ToggleButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/theme_dark" />
+                    android:text="@string/mode_dark" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
 
