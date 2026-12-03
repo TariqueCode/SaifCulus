@@ -3,5 +3,5 @@
     android:drawable="@drawable/ic_logo_vector">
     <target
         android:animation="@animator/anim_logo_pulse"
-        android:name="bars" />
+        android:name="mark" />
 </animated-vector>

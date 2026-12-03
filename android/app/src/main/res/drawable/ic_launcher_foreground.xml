@@ -3,8 +3,34 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- simple bar-chart glyph -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,68h10v20h-10z M54,58h10v30h-10z M70,48h10v40h-10z M34,90h44v4h-44z" />
+    <!-- SaifCulus mark (same geometry as ic_logo_vector's 48-grid mark,
+         scaled x2 about its centre and centred in the 108 grid):
+         gold coin ring, white "S" stroke, gold growth arrow. -->
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:scaleX="2"
+        android:scaleY="2"
+        android:translateX="30"
+        android:translateY="30">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M35.5,27a12.5,12.5 0 1,1 -25,0a12.5,12.5 0 1,1 25,0"
+            android:strokeWidth="3"
+            android:strokeColor="#E3C565"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M28.8,21.2c-1,-1.9 -2.9,-2.9 -5.2,-2.9c-2.9,0 -5.1,1.8 -5.1,4.1c0,5.6 10.3,3.2 10.3,9c0,2.3 -2.3,4 -5.2,4c-2.3,0 -4.2,-1 -5.3,-2.8"
+            android:strokeWidth="3.6"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M29.8,19.8L37,10.5M31.2,10.5h5.8v5.8"
+            android:strokeWidth="3.2"
+            android:strokeColor="#E3C565"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>

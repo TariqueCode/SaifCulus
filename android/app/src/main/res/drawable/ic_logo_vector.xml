@@ -7,16 +7,31 @@
     <path
         android:fillColor="#0B6E4F"
         android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
-    <!-- Bars group: gently pulses (scale anchored at the baseline) via avd_logo -->
+    <!-- SaifCulus mark: a gold coin ring, a white "S" stroke inside it, and a
+         gold growth arrow breaking out of the ring toward the top-right.
+         The group is the pulse target of avd_logo. -->
     <group
-        android:name="bars"
-        android:pivotX="24"
-        android:pivotY="38">
+        android:name="mark"
+        android:pivotX="23"
+        android:pivotY="27">
         <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M13.5,27h4.6v11h-4.6zM21.7,21h4.6v17h-4.6zM29.9,15h4.6v23h-4.6z" />
+            android:fillColor="@android:color/transparent"
+            android:pathData="M35.5,27a12.5,12.5 0 1,1 -25,0a12.5,12.5 0 1,1 25,0"
+            android:strokeWidth="3"
+            android:strokeColor="#E3C565"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M28.8,21.2c-1,-1.9 -2.9,-2.9 -5.2,-2.9c-2.9,0 -5.1,1.8 -5.1,4.1c0,5.6 10.3,3.2 10.3,9c0,2.3 -2.3,4 -5.2,4c-2.3,0 -4.2,-1 -5.3,-2.8"
+            android:strokeWidth="3.6"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M29.8,19.8L37,10.5M31.2,10.5h5.8v5.8"
+            android:strokeWidth="3.2"
+            android:strokeColor="#E3C565"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
     </group>
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M11.5,39.5h25v2.4h-25z" />
 </vector>
