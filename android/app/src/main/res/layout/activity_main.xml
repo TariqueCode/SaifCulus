@@ -11,12 +11,90 @@
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorPrimary"
+        app:contentInsetEnd="0dp"
+        app:contentInsetStart="0dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:menu="@menu/menu_main"
-        app:title="@string/app_name"
-        app:titleTextColor="@android:color/white" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="10dp">
+
+            <!-- Premium logo: the mark on a surface tile + wordmark -->
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_logo_tile"
+                android:contentDescription="@string/cd_logo"
+                android:padding="4dp"
+                android:src="@drawable/ic_logo_vector" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/app_name"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- Sync (signed-in users only; visibility set in code) -->
+            <ImageButton
+                android:id="@+id/btnSyncTop"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_sync"
+                android:src="@drawable/ic_sync"
+                app:tint="?attr/colorOnPrimary" />
+
+            <!-- Profile avatar: initial letter for signed-in users, person
+                 icon for guests. Tapping opens the Settings tab. -->
+            <FrameLayout
+                android:id="@+id/layoutAvatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="2dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/nav_settings">
+
+                <TextView
+                    android:id="@+id/tvAvatarInitial"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle"
+                    android:backgroundTint="?attr/colorPrimaryContainer"
+                    android:gravity="center"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/ivAvatarGuest"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle"
+                    android:backgroundTint="?attr/colorPrimaryContainer"
+                    android:contentDescription="@string/cd_account"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_account"
+                    android:visibility="gone"
+                    app:tint="?attr/colorOnPrimaryContainer" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <FrameLayout
         android:id="@+id/contentFrame"
@@ -77,14 +155,14 @@
                                     android:layout_height="20dp"
                                     android:contentDescription="@string/balance_label"
                                     android:src="@drawable/ic_wallet"
-                                    app:tint="@android:color/white" />
+                                    app:tint="?attr/colorOnPrimary" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="8dp"
                                     android:text="@string/balance_label"
-                                    android:textColor="@android:color/white"
+                                    android:textColor="?attr/colorOnPrimary"
                                     android:textSize="14sp" />
                             </LinearLayout>
 
@@ -93,7 +171,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:textColor="@android:color/white"
+                                android:textColor="?attr/colorOnPrimary"
                                 android:textSize="30sp"
                                 android:textStyle="bold"
                                 tools:text="৳0.00" />
@@ -775,12 +853,21 @@
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
-                    android:id="@+id/layoutSwatches"
-                    android:layout_width="wrap_content"
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:orientation="horizontal" />
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/layoutSwatches"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="10dp" />
+                </HorizontalScrollView>
 
                 <TextView
                     android:id="@+id/tvThemeName"
