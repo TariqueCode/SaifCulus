@@ -3,6 +3,7 @@ package com.saif.hisab
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -19,6 +20,11 @@ class RegisterActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
+
+        // Top row: back affordance + the same mode cycle button as login.
+        val btnBack: ImageButton = findViewById(R.id.btnBack)
+        btnBack.setOnClickListener { finish() }
+        bindModeCycleButton(findViewById(R.id.btnMode))
 
         etName = findViewById(R.id.etName)
         etUsername = findViewById(R.id.etUsername)

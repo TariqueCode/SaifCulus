@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.google.android.material.button.MaterialButton
 import com.saif.hisab.data.HisabRepository
 
 /**
@@ -68,5 +69,33 @@ abstract class BaseActivity : AppCompatActivity() {
         if (Session.colorTheme() == color) return
         Session.setColorTheme(color)
         recreate()
+    }
+
+    /**
+     * Wires a compact mode button (used on the login/register top row): the
+     * button shows the current mode's icon + localized label and cycles
+     * Device → Light → Dark → Device on each tap. The label is refreshed
+     * immediately on tap as well as in onCreate, so it stays correct even
+     * when the night-mode change itself does not recreate the activity
+     * (e.g. Device vs Light while the device is already in light mode).
+     */
+    protected fun bindModeCycleButton(button: MaterialButton) {
+        fun labelFor(mode: Int): String = getString(
+            when (mode) {
+                Session.THEME_LIGHT -> R.string.mode_light
+                Session.THEME_DARK -> R.string.mode_dark
+                else -> R.string.mode_device
+            }
+        )
+        button.text = labelFor(Session.themeMode())
+        button.setOnClickListener {
+            val next = when (Session.themeMode()) {
+                Session.THEME_SYSTEM -> Session.THEME_LIGHT
+                Session.THEME_LIGHT -> Session.THEME_DARK
+                else -> Session.THEME_SYSTEM
+            }
+            switchThemeMode(next)
+            button.text = labelFor(next)
+        }
     }
 }

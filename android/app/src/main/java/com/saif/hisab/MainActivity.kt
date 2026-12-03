@@ -24,7 +24,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -51,7 +50,11 @@ import java.time.YearMonth
  */
 class MainActivity : BaseActivity() {
 
-    private lateinit var toolbar: MaterialToolbar
+    // Top bar (custom content inside the MaterialToolbar): sync button and
+    // the profile avatar that jumps to the Settings tab.
+    private lateinit var btnSyncTop: View
+    private lateinit var tvAvatarInitial: TextView
+    private lateinit var ivAvatarGuest: ImageView
     private lateinit var navBar: LiquidBottomBar
 
     // Tab containers
@@ -115,14 +118,13 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        toolbar = findViewById(R.id.toolbar)
-        toolbar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.action_sync) {
-                manualSync(showToast = true)
-                true
-            } else {
-                false
-            }
+        // Top bar: sync icon button + profile avatar (→ Settings tab).
+        btnSyncTop = findViewById(R.id.btnSyncTop)
+        tvAvatarInitial = findViewById(R.id.tvAvatarInitial)
+        ivAvatarGuest = findViewById(R.id.ivAvatarGuest)
+        btnSyncTop.setOnClickListener { manualSync(showToast = true) }
+        findViewById<View>(R.id.layoutAvatar).setOnClickListener {
+            showTab(TAB_SETTINGS)
         }
 
         navBar = findViewById(R.id.navBar)
@@ -689,7 +691,20 @@ class MainActivity : BaseActivity() {
             btnSettingsAccount.text = getString(R.string.btn_login)
             btnSettingsAccount.setIconResource(R.drawable.ic_login)
         }
-        toolbar.menu.findItem(R.id.action_sync)?.isVisible = Session.isLoggedIn()
+        // Top bar state: sync is a signed-in-only action; the avatar shows
+        // the user's initial, or a person icon for guests.
+        btnSyncTop.visibility = if (Session.isLoggedIn()) View.VISIBLE else View.GONE
+        if (Session.isLoggedIn()) {
+            val initial = Session.displayName()?.trim()?.firstOrNull()
+                ?: Session.username()?.trim()?.firstOrNull()
+                ?: 'S'
+            tvAvatarInitial.text = initial.uppercaseChar().toString()
+            tvAvatarInitial.visibility = View.VISIBLE
+            ivAvatarGuest.visibility = View.GONE
+        } else {
+            tvAvatarInitial.visibility = View.GONE
+            ivAvatarGuest.visibility = View.VISIBLE
+        }
         refreshSyncStatus()
     }
 
