@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
             android:contentDescription="@string/cd_logo"
-            android:src="@drawable/logo_splash" />
+            android:src="@drawable/logo_splash_screen" />
 
         <TextView
             android:layout_width="wrap_content"
