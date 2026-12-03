@@ -177,7 +177,9 @@ object Session {
 
     // ---------- Color theme ----------
 
-    /** One of COLOR_EMERALD … COLOR_PURPLE. Default: Emerald. */
+    /** One of COLOR_EMERALD … COLOR_PURPLE. Default: COLOR_EMERALD (the
+     *  brand theme, shown in the picker as "SaifCulus"; the constant name is
+     *  kept so saved preferences keep working). */
     fun colorTheme(): Int = prefs.getInt(KEY_COLOR_THEME, COLOR_EMERALD)
 
     fun setColorTheme(color: Int) {
