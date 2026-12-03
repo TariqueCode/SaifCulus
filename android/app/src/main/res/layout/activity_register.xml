@@ -54,11 +54,12 @@
 
         <!-- Brand mini-header -->
         <ImageView
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="128dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
+            android:adjustViewBounds="true"
             android:contentDescription="@string/cd_logo"
-            android:src="@drawable/ic_logo_vector" />
+            android:src="@drawable/logo_splash" />
 
         <TextView
             android:layout_width="wrap_content"

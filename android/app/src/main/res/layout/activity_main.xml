@@ -25,23 +25,26 @@
             android:paddingStart="16dp"
             android:paddingEnd="10dp">
 
-            <!-- Premium logo: the mark on a surface tile + wordmark -->
-            <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_logo_tile"
-                android:contentDescription="@string/cd_logo"
-                android:padding="4dp"
-                android:src="@drawable/ic_logo_vector" />
-
-            <TextView
+            <!-- Brand: the long logo on a deep-navy plaque, so it reads the
+                 same on every color theme. -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="@string/app_name"
-                android:textColor="?attr/colorOnPrimary"
-                android:textSize="19sp"
-                android:textStyle="bold" />
+                android:background="@drawable/bg_logo_plaque"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="5dp">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/cd_logo"
+                    android:src="@drawable/logo_topbar" />
+            </LinearLayout>
 
             <View
                 android:layout_width="0dp"
@@ -58,15 +61,16 @@
                 android:src="@drawable/ic_sync"
                 app:tint="?attr/colorOnPrimary" />
 
-            <!-- Profile avatar: initial letter for signed-in users, person
-                 icon for guests. Tapping opens the Settings tab. -->
+            <!-- Profile avatar: the user's photo when set, else the initial
+                 letter, else a person icon for guests. Tapping opens the
+                 profile screen. -->
             <FrameLayout
                 android:id="@+id/layoutAvatar"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:layout_marginStart="2dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/nav_settings">
+                android:contentDescription="@string/profile_title">
 
                 <TextView
                     android:id="@+id/tvAvatarInitial"
@@ -92,6 +96,17 @@
                     android:src="@drawable/ic_account"
                     android:visibility="gone"
                     app:tint="?attr/colorOnPrimaryContainer" />
+
+                <ImageView
+                    android:id="@+id/ivAvatarPhoto"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:clipToOutline="true"
+                    android:contentDescription="@string/cd_profile_photo"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
     </com.google.android.material.appbar.MaterialToolbar>
@@ -751,11 +766,14 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
-                <!-- Account block -->
+                <!-- Account block (tap opens the profile screen) -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSettingsAccount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardBackgroundColor="?attr/colorSurface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
@@ -769,11 +787,44 @@
                         android:orientation="horizontal"
                         android:padding="14dp">
 
-                        <ImageView
+                        <!-- Avatar: photo / initial / guest icon -->
+                        <FrameLayout
                             android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:contentDescription="@string/cd_logo"
-                            android:src="@drawable/ic_logo_vector" />
+                            android:layout_height="44dp">
+
+                            <TextView
+                                android:id="@+id/tvSettingsAvatarInitial"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_icon_circle"
+                                android:backgroundTint="?attr/colorPrimaryContainer"
+                                android:gravity="center"
+                                android:textColor="?attr/colorOnPrimaryContainer"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/ivSettingsAvatarGuest"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_icon_circle"
+                                android:backgroundTint="?attr/colorPrimaryContainer"
+                                android:contentDescription="@string/cd_account"
+                                android:padding="9dp"
+                                android:src="@drawable/ic_account"
+                                android:visibility="gone"
+                                app:tint="?attr/colorOnPrimaryContainer" />
+
+                            <ImageView
+                                android:id="@+id/ivSettingsAvatarPhoto"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_avatar_circle"
+                                android:clipToOutline="true"
+                                android:contentDescription="@string/cd_profile_photo"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
+                        </FrameLayout>
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -1001,6 +1052,30 @@
                         android:contentDescription="@string/manage_categories"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <!-- Brand footer: the wide logo (with tagline) on the brand
+                     plaque, centered at the bottom of Settings. -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="30dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_logo_plaque"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="9dp">
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="54dp"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/cd_logo"
+                        android:src="@drawable/logo_wide" />
                 </LinearLayout>
 
             </LinearLayout>
