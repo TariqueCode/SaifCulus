@@ -163,8 +163,33 @@
     <string name="col_amount">পরিমাণ</string>
     <string name="pdf_page">পৃষ্ঠা %1$d / %2$d</string>
 
+    <!-- Brand / splash -->
+    <string name="tagline">স্মার্ট হিসাব • সুন্দর আগামী</string>
+    <string name="version_label">ভার্সন %1$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">প্রোফাইল</string>
+    <string name="profile_member_since">সদস্য হয়েছেন: %1$s</string>
+    <string name="profile_edit_name">নাম পরিবর্তন করুন</string>
+    <string name="profile_change_photo">প্রোফাইল ছবি পরিবর্তন করুন</string>
+    <string name="profile_change_password">পাসওয়ার্ড পরিবর্তন করুন</string>
+    <string name="profile_guest_message">আপনি গেস্ট হিসেবে SaifCulus ব্যবহার করছেন। প্রোফাইল পরিচালনা, ছবি যোগ করা এবং ক্লাউডে হিসাবের ব্যাকআপ রাখতে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</string>
+    <string name="profile_name_updated">নাম হালনাগাদ হয়েছে</string>
+    <string name="profile_name_empty">নাম লিখুন</string>
+    <string name="profile_update_failed">প্রোফাইল হালনাগাদ করা যায়নি</string>
+    <string name="profile_photo_updated">প্রোফাইল ছবি হালনাগাদ হয়েছে</string>
+    <string name="profile_photo_failed">ছবি হালনাগাদ করা যায়নি</string>
+    <string name="hint_current_password">বর্তমান পাসওয়ার্ড</string>
+    <string name="hint_new_password">নতুন পাসওয়ার্ড</string>
+    <string name="hint_confirm_password">নতুন পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="password_mismatch">নতুন পাসওয়ার্ড দুটি মিলছে না</string>
+    <string name="password_changed">পাসওয়ার্ড পরিবর্তন হয়েছে</string>
+    <string name="password_change_failed">পাসওয়ার্ড পরিবর্তন করা যায়নি</string>
+    <string name="error_wrong_password">বর্তমান পাসওয়ার্ড ভুল</string>
+
     <!-- Content descriptions -->
     <string name="cd_logo">SaifCulus লোগো</string>
+    <string name="cd_profile_photo">প্রোফাইল ছবি</string>
     <string name="cd_account">অ্যাকাউন্ট</string>
     <string name="cd_search">খুঁজুন</string>
     <string name="cd_back">পেছনে</string>
