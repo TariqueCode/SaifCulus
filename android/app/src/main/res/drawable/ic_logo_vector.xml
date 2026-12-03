@@ -3,9 +3,9 @@
     android:height="96dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Rounded-square badge -->
+    <!-- Rounded-square badge (follows the active color theme in-app) -->
     <path
-        android:fillColor="#0B6E4F"
+        android:fillColor="?attr/colorPrimary"
         android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
     <!-- SaifCulus mark: a gold coin ring, a white "S" stroke inside it, and a
          gold growth arrow breaking out of the ring toward the top-right.
