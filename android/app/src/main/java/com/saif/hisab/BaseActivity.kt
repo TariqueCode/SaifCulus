@@ -46,9 +46,20 @@ abstract class BaseActivity : AppCompatActivity() {
      * AppCompatDelegate, which recreates running activities so the new
      * language (and the Purno theme, for Bengali) applies everywhere,
      * immediately.
+     *
+     * Guard: a request for the ALREADY-ACTIVE language is never recorded
+     * as a user choice. Toggle groups dispatch checked events not only for
+     * genuine taps but also during programmatic setup and view-state
+     * restoration, always carrying the current language — letting one of
+     * those through would persist "user chose English" on a device whose
+     * owner never touched the toggle, permanently disabling region
+     * auto-detection (a root cause of the "stuck on English" bug fixed in
+     * 3.2.3). A genuine user pick always CHANGES the selection (tapping
+     * the already-checked button in a single-selection group is a no-op),
+     * so real choices are unaffected by this guard.
      */
     protected fun switchLanguage(lang: String) {
-        if (Session.language() == lang && Session.hasUserChosenLanguage()) return
+        if (Session.language() == lang) return
         Session.setLanguage(lang)
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
     }

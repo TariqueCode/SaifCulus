@@ -592,18 +592,23 @@ class MainActivity : BaseActivity() {
     // ---------- Settings controls ----------
 
     private fun setupSettingsControls() {
-        // Language (বাংলা / English).
+        // Language (বাংলা / English). Same programmatic-setup guard as the
+        // login screen: the initial check() must never be recorded as a
+        // user language choice (see LoginActivity and
+        // BaseActivity.switchLanguage).
         val toggleLang: MaterialButtonToggleGroup = findViewById(R.id.toggleLangSettings)
         toggleLang.check(
             if (Session.isBengali()) R.id.btnLangBnS else R.id.btnLangEnS
         )
+        var languageSetupDone = false
         toggleLang.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) {
+            if (isChecked && languageSetupDone) {
                 switchLanguage(
                     if (checkedId == R.id.btnLangBnS) Session.LANG_BN else Session.LANG_EN
                 )
             }
         }
+        languageSetupDone = true
 
         // Mode (Device / Light / Dark) — separate from the color theme.
         val toggleMode: MaterialButtonToggleGroup = findViewById(R.id.toggleModeSettings)

@@ -45,18 +45,26 @@ class LoginActivity : BaseActivity() {
             }
         }
 
-        // Language switcher (বাংলা / English).
+        // Language switcher (বাংলা / English). The initial check() below is
+        // programmatic setup, NOT a user choice: the listener is only
+        // registered after it, and additionally ignores every event until
+        // setup has finished, so a setup/state-restore dispatch can never
+        // be recorded as the user picking a language (which would stop
+        // region auto-detection for good). BaseActivity.switchLanguage
+        // has a second, central guard for the same thing.
         val toggleLanguage: MaterialButtonToggleGroup = findViewById(R.id.toggleLanguage)
         toggleLanguage.check(
             if (Session.isBengali()) R.id.btnLangBn else R.id.btnLangEn
         )
+        var languageSetupDone = false
         toggleLanguage.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) {
+            if (isChecked && languageSetupDone) {
                 switchLanguage(
                     if (checkedId == R.id.btnLangBn) Session.LANG_BN else Session.LANG_EN
                 )
             }
         }
+        languageSetupDone = true
 
         // Mode button (Device → Light → Dark cycle) in the top row.
         bindModeCycleButton(findViewById(R.id.btnMode))

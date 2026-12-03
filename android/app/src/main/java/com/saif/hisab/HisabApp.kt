@@ -31,50 +31,68 @@ class HisabApp : Application() {
      * Applies the app language.
      *
      * An explicit in-app language choice always wins and permanently stops
-     * auto-detection. Otherwise, on the FIRST v3 launch the region detection
-     * runs once and its result is applied — crucially this also happens for
-     * upgrades from v1/v2: those versions persisted a language value without
-     * ever recording an explicit user choice, and v2's detection keyed off
-     * that inherited state, so it never fired for upgraders (the owner's
-     * "language was supposed to become Bengali by IP, but it didn't" bug).
-     * v3 keys the decision off two new flags instead: "user explicitly chose"
-     * and "region detection already ran".
+     * auto-detection. Otherwise the region detection runs once and its
+     * result is applied — including for upgrades: versions before v3
+     * persisted a language value without ever recording an explicit user
+     * choice, so detection keys off two flags instead of the stored value:
+     * "user explicitly chose" and "region detection already ran".
      *
-     * Timing contract (v3.1): the LOCAL signals (Bengali locale, BD
-     * SIM/network country, Asia/Dhaka timezone, IN + Bengali) are evaluated
-     * synchronously here in onCreate — before any activity exists — and the
-     * result is applied immediately. The IP country lookup still runs in the
-     * background, but it only STORES its result (and marks detection done);
-     * the stored language takes effect on the next cold start via the first
-     * branch above. It must never call applyLocales mid-session: doing so
-     * recreated activities under a language the already-created screens had
-     * not read, leaving e.g. the login screen's language toggle showing
-     * Bengali while its strings still rendered in English. If the IP lookup
-     * cannot complete (offline), detection is left unmarked and the local
-     * check is retried on the next launch.
+     * 3.2.3: the "already ran" flag is the NEW region_detected_v323 key.
+     * The v3 flag could be poisoned — the old background IP lookup marked
+     * detection done even when it stored English (e.g. an egress IP that
+     * geolocates outside Bangladesh), after which detection never ran
+     * again and non-choosers were stuck on English (the owner's "I am in
+     * Bangladesh but the app still opens in English" report). The fresh
+     * flag reads "not set" on every existing install, so detection re-runs
+     * exactly once for everyone who never personally chose a language.
+     *
+     * Timing contract (v3.1): the LOCAL signals (Bengali locale language,
+     * Bangladesh locale country, BD SIM/network country, Asia/Dhaka
+     * timezone) are evaluated synchronously here in onCreate — before any
+     * activity exists — and the result is applied immediately, in the same
+     * first session. Local signals alone are enough for Bangladesh; the IP
+     * lookup is only a fallback for devices with no local signal at all.
+     * It still runs in the background and only STORES its result (marking
+     * detection done); the stored language takes effect on the next cold
+     * start via the branches above. It must never call applyLocales
+     * mid-session: doing so recreated activities under a language the
+     * already-created screens had not read, leaving e.g. the login
+     * screen's language toggle showing Bengali while its strings still
+     * rendered in English. If the IP lookup cannot complete (offline),
+     * detection is left unmarked and retried on the next launch.
      */
     private fun resolveLanguage() {
-        if (Session.hasUserChosenLanguage() || Session.hasRegionDetected()) {
+        // A personal choice is final — never overridden, never re-detected.
+        if (Session.hasUserChosenLanguage()) {
             applyLocales(Session.language())
             return
         }
+        // The fixed (3.2.3) detection already produced a result: use it.
+        if (Session.hasRegionDetectedV323()) {
+            applyLocales(Session.language())
+            return
+        }
+        // Fresh install, or an upgrade whose owner never personally chose
+        // a language: (re-)run the one-time detection now, even if the
+        // legacy v3 flag claims it already ran.
         val local = LanguageDetector.detectLocal(this)
         if (local != null) {
             Session.setDetectedLanguage(local)
-            Session.markRegionDetected()
+            Session.markRegionDetectedV323()
             applyLocales(local)
             return
         }
-        // No local signal: English for this session (never blocks the UI).
-        // The background IP lookup can still positively identify Bangladesh,
+        // No local signal: keep the stored language for this session
+        // (English on a fresh install — never blocks the UI). The
+        // background IP lookup can still positively identify Bangladesh,
         // but its result is stored only — applied on the next cold start.
-        applyLocales(Session.LANG_EN)
+        applyLocales(Session.language())
         thread(name = "lang-ip-detect") {
             val country = LanguageDetector.fetchIpCountry()
             if (country != null) {
                 val lang = if (country == "BD") Session.LANG_BN else Session.LANG_EN
                 Session.setDetectedLanguage(lang)
-                Session.markRegionDetected()
+                Session.markRegionDetectedV323()
                 // Deliberately NO applyLocales() here: a mid-session locale
                 // swap desyncs visible screens (toggle state vs strings).
             }

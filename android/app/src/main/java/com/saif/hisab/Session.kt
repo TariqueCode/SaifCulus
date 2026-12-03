@@ -25,6 +25,14 @@ object Session {
     // because it keyed off values the old versions had already written).
     private const val KEY_USER_CHOSEN_LANGUAGE = "user_chosen_language"
     private const val KEY_REGION_DETECTED = "region_detected_v3"
+    // 3.2.3 language flag. The v3 flag above could be poisoned: the old
+    // background IP lookup marked detection "done" even when it stored
+    // English (foreign-geolocated egress IP, raced lookup), and
+    // HisabApp.resolveLanguage then never ran detection again for anyone
+    // who hadn't personally chosen a language. This fresh key reads
+    // "not set" on every existing install, so the one-time detection
+    // re-runs once for all non-choosers under the fixed rules.
+    private const val KEY_REGION_DETECTED_V323 = "region_detected_v323"
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_COLOR_THEME = "color_theme"
     private const val KEY_BUDGET = "monthly_budget"
@@ -40,6 +48,8 @@ object Session {
     /** Color themes (independent of the light/dark mode). Emerald = default. */
     const val COLOR_EMERALD = 0
     const val COLOR_RED = 1
+    /** Picker label is "Teal" since 3.2.3 (was Blue — it duplicated the
+     *  azure brand default). Constant name/key kept so saved prefs work. */
     const val COLOR_BLUE = 2
     const val COLOR_GREEN = 3
     const val COLOR_YELLOW = 4
@@ -154,6 +164,19 @@ object Session {
     /** Records that the one-time v3 region detection has finished. */
     fun markRegionDetected() {
         prefs.edit().putBoolean(KEY_REGION_DETECTED, true).apply()
+    }
+
+    /** True once the one-time 3.2.3 region detection has produced a result. */
+    fun hasRegionDetectedV323(): Boolean =
+        prefs.getBoolean(KEY_REGION_DETECTED_V323, false)
+
+    /** Records that the one-time 3.2.3 region detection has finished.
+     *  Also sets the legacy v3 flag so the two never disagree. */
+    fun markRegionDetectedV323() {
+        prefs.edit()
+            .putBoolean(KEY_REGION_DETECTED_V323, true)
+            .putBoolean(KEY_REGION_DETECTED, true)
+            .apply()
     }
 
     /** Stores the first-run detected language (not a user choice). */

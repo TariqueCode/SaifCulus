@@ -17,11 +17,21 @@ object LanguageDetector {
     /**
      * Local signals only (no network). Returns [Session.LANG_BN] when any
      * signal points to a Bengali-speaking region, or null when nothing does.
+     * Any ONE strong Bangladesh signal is enough: Bengali locale language,
+     * a Bangladesh locale country, a BD SIM/network country, or the Dhaka
+     * timezone.
      */
     fun detectLocal(context: Context): String? {
         // Device locale language is Bengali (covers West Bengal / Assam /
         // Tripura users whose phone language is Bengali, and Bangladesh).
         if (Locale.getDefault().language == "bn") return Session.LANG_BN
+
+        // Locale country is Bangladesh even when the language is English —
+        // the very common "English (Bangladesh)" / en-BD device setup, which
+        // the language check above cannot see. (Missing before 3.2.3.)
+        if (Locale.getDefault().country.equals("BD", ignoreCase = true)) {
+            return Session.LANG_BN
+        }
 
         try {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
@@ -33,7 +43,10 @@ object LanguageDetector {
             // No telephony (tablet / permission quirks) — fall through.
         }
 
-        if (TimeZone.getDefault().id == "Asia/Dhaka") return Session.LANG_BN
+        // Dhaka timezone ("Asia/Dacca" is the same zone's legacy name and
+        // is what some devices/tzdata still report).
+        val tzId = TimeZone.getDefault().id
+        if (tzId == "Asia/Dhaka" || tzId == "Asia/Dacca") return Session.LANG_BN
 
         return null
     }
