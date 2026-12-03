@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand (dark) -->
-    <color name="primary">#2E9E74</color>
+    <!-- Brand (dark). NOTE: unlike the Material baseline dark scheme (pastel
+         primary + dark on-primary), this app pairs colorPrimary BACKGROUNDS
+         with light content (toolbar, balance card, filled buttons, toggle
+         pills), so every dark primary below is a deep, rich, saturated tone
+         and on_primary is white — in all 7 themes. -->
+    <color name="primary">#1E8A5F</color>
     <color name="primary_dark">#0A3D2A</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_container">#14402E</color>
@@ -33,8 +37,8 @@
     <!-- ===== Color themes (dark schemes) ===== -->
 
     <!-- Red -->
-    <color name="red_primary">#FFB4A8</color>
-    <color name="red_on_primary">#5F1410</color>
+    <color name="red_primary">#DB3B3B</color>
+    <color name="red_on_primary">#FFFFFF</color>
     <color name="red_primary_container">#7E2A20</color>
     <color name="red_on_primary_container">#FFDAD3</color>
     <color name="red_secondary">#D8A49C</color>
@@ -44,8 +48,8 @@
     <color name="red_status">#5F1410</color>
 
     <!-- Blue -->
-    <color name="blue_primary">#A8C7FA</color>
-    <color name="blue_on_primary">#0A305F</color>
+    <color name="blue_primary">#3580E3</color>
+    <color name="blue_on_primary">#FFFFFF</color>
     <color name="blue_primary_container">#004A77</color>
     <color name="blue_on_primary_container">#D3E3FD</color>
     <color name="blue_secondary">#A9C0E0</color>
@@ -55,8 +59,8 @@
     <color name="blue_status">#0A305F</color>
 
     <!-- Green -->
-    <color name="green_primary">#7DD88D</color>
-    <color name="green_on_primary">#0B3D17</color>
+    <color name="green_primary">#2E9E4F</color>
+    <color name="green_on_primary">#FFFFFF</color>
     <color name="green_primary_container">#1E5128</color>
     <color name="green_on_primary_container">#B7F0BC</color>
     <color name="green_secondary">#A5C8A2</color>
@@ -77,8 +81,8 @@
     <color name="yellow_status">#3F2E00</color>
 
     <!-- Pink -->
-    <color name="pink_primary">#FFB1C7</color>
-    <color name="pink_on_primary">#5E1133</color>
+    <color name="pink_primary">#E5508F</color>
+    <color name="pink_on_primary">#FFFFFF</color>
     <color name="pink_primary_container">#7D2949</color>
     <color name="pink_on_primary_container">#FFD9E2</color>
     <color name="pink_secondary">#E3B7C5</color>
@@ -88,8 +92,8 @@
     <color name="pink_status">#5E1133</color>
 
     <!-- Purple -->
-    <color name="purple_primary">#D0BCFF</color>
-    <color name="purple_on_primary">#381E72</color>
+    <color name="purple_primary">#7E5BD8</color>
+    <color name="purple_on_primary">#FFFFFF</color>
     <color name="purple_primary_container">#4F378B</color>
     <color name="purple_on_primary_container">#EADDFF</color>
     <color name="purple_secondary">#CCC2DC</color>
