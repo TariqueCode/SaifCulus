@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand -->
-    <color name="primary">#0B6E4F</color>
-    <color name="primary_dark">#084C36</color>
+    <!-- Brand — sampled from the owner's logo: azure #017ADA, deep blue
+         #0130B4, lime wordmark green (≈#4CE300, deepened where a readable
+         text/icon role needs it), gold #F4C83D (deepened for light-mode
+         contrast), on clean neutrals with a hint of azure. -->
+    <color name="primary">#017ADA</color>
+    <color name="primary_dark">#0130B4</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#D9EBE1</color>
-    <color name="on_primary_container">#0B3D2A</color>
-    <color name="secondary">#4C7C68</color>
+    <color name="primary_container">#D6EAFB</color>
+    <color name="on_primary_container">#04305C</color>
+    <color name="secondary">#2F7D00</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#DCE8E1</color>
-    <color name="on_secondary_container">#17352A</color>
-    <color name="gold">#A97B0F</color>
+    <color name="secondary_container">#D9F2C2</color>
+    <color name="on_secondary_container">#1C3800</color>
+    <color name="gold">#7C5E08</color>
 
     <!-- Surfaces / text -->
-    <color name="background">#F6F8F7</color>
+    <color name="background">#F7FAFC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#E7EFEA</color>
-    <color name="text_primary">#1A1C1B</color>
-    <color name="text_secondary">#46524B</color>
-    <color name="outline">#B9C6BE</color>
-    <color name="header_bg">#E4EEE9</color>
+    <color name="surface_variant">#E3EDF6</color>
+    <color name="text_primary">#101820</color>
+    <color name="text_secondary">#46525E</color>
+    <color name="outline">#B7C5D1</color>
+    <color name="header_bg">#E1EEF9</color>
 
     <!-- Semantic -->
     <color name="income">#1B7A33</color>
@@ -32,7 +35,8 @@
 
     <!-- ===== Color themes (light schemes) =====
          Each theme overrides the Material color attributes in its
-         Theme.SaifCulus.<Name> style. Emerald uses the brand colors above. -->
+         Theme.SaifCulus.<Name> style. The default SaifCulus theme uses the
+         brand colors above. -->
 
     <!-- Red -->
     <color name="red_primary">#C62828</color>

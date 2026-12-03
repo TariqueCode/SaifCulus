@@ -32,7 +32,7 @@
     </style>
 
     <!-- Toggle-group button (Income/Expense, language, theme): the checked
-         state is a filled deep-green pill with white text; the unchecked
+         state is a filled primary pill with on-primary text; the unchecked
          state keeps a fully readable on-surface label on a tonal surface. -->
     <style name="Widget.SaifCulus.ToggleButton" parent="@style/Widget.Material3.Button.OutlinedButton">
         <item name="android:textColor">@color/toggle_text</item>
