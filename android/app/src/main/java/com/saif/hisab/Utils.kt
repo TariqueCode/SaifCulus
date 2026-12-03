@@ -12,6 +12,12 @@ val bengaliMonths = listOf(
     "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
 )
 
+/** Short Bengali month names for the chart axis, index 0 = January. */
+val bengaliMonthsShort = listOf(
+    "জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন",
+    "জুলা", "আগ", "সেপ্ট", "অক্টো", "নভে", "ডিসে"
+)
+
 private val bengaliDigits = charArrayOf('০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯')
 
 /** Converts Latin digits in a string to Bengali digits (used for dates). */
@@ -73,3 +79,40 @@ fun YearMonth.label(): String =
 /** Applies the current language's digit style to an arbitrary display string. */
 fun String.localizedDigits(): String =
     if (Session.isBengali()) toBengaliDigits() else this
+
+/** Short axis label for the chart: "Dec" (en) or "ডিসে" (bn). */
+fun YearMonth.shortLabel(): String =
+    if (Session.isBengali()) {
+        bengaliMonthsShort[monthValue - 1]
+    } else {
+        format(DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH))
+    }
+
+/**
+ * Display name for a stored category. Transactions store the category name in
+ * the language that was active when they were entered; the built-in defaults
+ * are mapped (by position in the localized arrays) to the *current* language,
+ * so lists never show the other language's defaults after a switch. Custom
+ * categories and unknown names pass through unchanged.
+ */
+fun android.content.Context.localizedCategoryName(name: String): String {
+    val incomeNow = resources.getStringArray(R.array.categories_income)
+    val expenseNow = resources.getStringArray(R.array.categories_expense)
+    if (name in incomeNow || name in expenseNow) return name
+
+    val otherLang = if (Session.isBengali()) "en" else "bn"
+    return try {
+        val config = android.content.res.Configuration(resources.configuration)
+        config.setLocale(Locale(otherLang))
+        val other = createConfigurationContext(config).resources
+        val incomeOther = other.getStringArray(R.array.categories_income)
+        val expenseOther = other.getStringArray(R.array.categories_expense)
+        val incomeIndex = incomeOther.indexOf(name)
+        if (incomeIndex >= 0 && incomeIndex < incomeNow.size) return incomeNow[incomeIndex]
+        val expenseIndex = expenseOther.indexOf(name)
+        if (expenseIndex >= 0 && expenseIndex < expenseNow.size) return expenseNow[expenseIndex]
+        name
+    } catch (e: Exception) {
+        name
+    }
+}
