@@ -48,16 +48,18 @@
     <color name="red_on_secondary_container">#F5D5CF</color>
     <color name="red_status">#5F1410</color>
 
-    <!-- Blue -->
-    <color name="blue_primary">#3580E3</color>
+    <!-- Teal (the COLOR_BLUE slot; recolored from blue in 3.2.3 — see the
+         note in values/colors.xml. Rich and saturated like every dark
+         scheme here, never pastel.) -->
+    <color name="blue_primary">#0FA3A0</color>
     <color name="blue_on_primary">#FFFFFF</color>
-    <color name="blue_primary_container">#004A77</color>
-    <color name="blue_on_primary_container">#D3E3FD</color>
-    <color name="blue_secondary">#A9C0E0</color>
-    <color name="blue_on_secondary">#17304F</color>
-    <color name="blue_secondary_container">#2C4562</color>
-    <color name="blue_on_secondary_container">#D3E3FD</color>
-    <color name="blue_status">#0A305F</color>
+    <color name="blue_primary_container">#06484A</color>
+    <color name="blue_on_primary_container">#ADEBE7</color>
+    <color name="blue_secondary">#9CC9C6</color>
+    <color name="blue_on_secondary">#0B3231</color>
+    <color name="blue_secondary_container">#274E4D</color>
+    <color name="blue_on_secondary_container">#C4E6E3</color>
+    <color name="blue_status">#04383A</color>
 
     <!-- Green -->
     <color name="green_primary">#2E9E4F</color>
