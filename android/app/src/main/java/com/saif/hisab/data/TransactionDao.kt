@@ -13,6 +13,13 @@ data class CategoryTotalRow(
     val total: Double
 )
 
+/** Row type for the per-month aggregate query used by the chart. */
+data class MonthTypeTotalRow(
+    val month: String, // "YYYY-MM"
+    val type: String,
+    val total: Double
+)
+
 @Dao
 interface TransactionDao {
 
@@ -56,6 +63,38 @@ interface TransactionDao {
 
     @Query("UPDATE transactions SET deleted = 1, dirty = 1 WHERE localId = :localId")
     suspend fun softDelete(localId: Long)
+
+    @Query("SELECT * FROM transactions WHERE localId = :localId LIMIT 1")
+    suspend fun getByLocalId(localId: Long): TransactionEntity?
+
+    /** Edit in place: same row (same uuid), marked dirty so sync uploads it. */
+    @Query(
+        "UPDATE transactions SET type = :type, amount = :amount, category = :category, " +
+            "note = :note, date = :date, dirty = 1 WHERE localId = :localId"
+    )
+    suspend fun updateTransaction(
+        localId: Long,
+        type: String,
+        amount: Double,
+        category: String,
+        note: String?,
+        date: String
+    )
+
+    // ---------- Chart / export (one-shot reads) ----------
+
+    @Query(
+        "SELECT substr(date, 1, 7) AS month, type, COALESCE(SUM(amount), 0) AS total " +
+            "FROM transactions WHERE deleted = 0 AND date >= :start " +
+            "GROUP BY month, type ORDER BY month ASC"
+    )
+    fun observeMonthlyTotals(start: String): Flow<List<MonthTypeTotalRow>>
+
+    @Query(
+        "SELECT * FROM transactions WHERE deleted = 0 AND date >= :start AND date < :end " +
+            "ORDER BY date ASC, localId ASC"
+    )
+    suspend fun getMonthTransactionsOnce(start: String, end: String): List<TransactionEntity>
 
     // ---------- Sync ----------
 

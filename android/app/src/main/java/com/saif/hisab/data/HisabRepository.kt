@@ -1,12 +1,15 @@
 package com.saif.hisab.data
 
 import com.saif.hisab.ApiClient
+import com.saif.hisab.MonthBar
 import com.saif.hisab.Session
+import com.saif.hisab.shortLabel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
@@ -34,7 +37,10 @@ sealed class SyncResult {
  * Single access point for transaction data. All reads/writes hit Room first;
  * sync with the cloud happens in the background and only when logged in.
  */
-class HisabRepository(private val dao: TransactionDao) {
+class HisabRepository(
+    private val dao: TransactionDao,
+    private val categoryDao: CategoryDao
+) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -80,6 +86,68 @@ class HisabRepository(private val dao: TransactionDao) {
     suspend fun deleteTransaction(localId: Long) {
         dao.softDelete(localId)
         triggerSync()
+    }
+
+    suspend fun getTransaction(localId: Long): TransactionEntity? = dao.getByLocalId(localId)
+
+    /** Edits a transaction in place (same uuid), marked dirty for sync. */
+    suspend fun updateTransaction(
+        localId: Long,
+        type: String,
+        amount: Double,
+        category: String,
+        note: String?,
+        date: String
+    ) {
+        dao.updateTransaction(
+            localId, type, amount, category,
+            note?.takeIf { it.isNotEmpty() }, date
+        )
+        triggerSync()
+    }
+
+    // ---------- Custom categories (local only) ----------
+
+    fun observeCategories(): Flow<List<CategoryEntity>> = categoryDao.observeAll()
+
+    /** Returns false when a category with this name already exists for the type. */
+    suspend fun addCategory(name: String, type: String): Boolean {
+        return try {
+            categoryDao.insert(CategoryEntity(name = name, type = type))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    suspend fun deleteCategory(id: Long) {
+        categoryDao.deleteById(id)
+    }
+
+    // ---------- Chart ----------
+
+    /** Income/expense totals for the last 6 months (oldest first), zero-filled. */
+    fun observeChartData(): Flow<List<MonthBar>> {
+        val now = YearMonth.now()
+        val start = now.minusMonths(5)
+        return dao.observeMonthlyTotals(start.atDay(1).toString()).map { rows ->
+            (0..5).map { offset ->
+                val month = start.plusMonths(offset.toLong())
+                val key = month.toString() // "YYYY-MM"
+                val income = rows.firstOrNull { it.month == key && it.type == "income" }?.total ?: 0.0
+                val expense = rows.firstOrNull { it.month == key && it.type == "expense" }?.total ?: 0.0
+                MonthBar(month.shortLabel(), income, expense)
+            }
+        }
+    }
+
+    // ---------- Export ----------
+
+    /** All visible transactions of [month], oldest first (for CSV/PDF export). */
+    suspend fun getMonthTransactions(month: YearMonth): List<TransactionEntity> {
+        val start = month.atDay(1).toString()
+        val end = month.plusMonths(1).atDay(1).toString()
+        return dao.getMonthTransactionsOnce(start, end)
     }
 
     // ---------- Sync ----------
