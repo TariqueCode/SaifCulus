@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top-bar-only avatar backdrop: a fixed deep-navy disc (literal color,
+     theme-proof like the brand band it sits on). Used by the top bar's
+     initial-letter, guest-icon and photo avatar views in place of the
+     shared, theme-tinted circles. Its oval shape also provides the
+     outline the photo view's clipToOutline relies on. The gold ring
+     around the avatar is drawn separately by bg_topbar_avatar_ring as
+     the avatar frame's foreground, so it stays visible over the photo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#14335F" />
+</shape>
