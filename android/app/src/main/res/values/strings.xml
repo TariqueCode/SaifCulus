@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SaifCulus</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Your daily income &amp; expense tracker</string>
+    <string name="hint_name">Your name</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Log in</string>
+    <string name="link_register">No account? Register</string>
+    <string name="btn_continue_guest">Continue without an account</string>
+    <string name="login_empty_fields">Please enter your username and password</string>
+    <string name="welcome_user">Welcome, %1$s</string>
+    <string name="login_failed">Login failed, please try again</string>
+
+    <!-- Register -->
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Register in just a few seconds</string>
+    <string name="btn_register">Register</string>
+    <string name="link_login">Already have an account? Log in</string>
+    <string name="register_empty_fields">Please fill in all the fields</string>
+    <string name="password_too_short">Password must be at least 6 characters</string>
+    <string name="register_success">Account created! Please log in now</string>
+    <string name="register_failed">Could not register</string>
+
+    <!-- Dashboard -->
+    <string name="welcome_guest">Welcome, Guest</string>
+    <string name="guest_mode">Guest mode</string>
+    <string name="balance_label">Total balance (all time)</string>
+    <string name="month_income_label">Income this month</string>
+    <string name="month_expense_label">Expenses this month</string>
+    <string name="btn_prev_month">Prev</string>
+    <string name="btn_next_month">Next</string>
+    <string name="category_summary_title">Summary by category</string>
+    <string name="no_data_month">No entries this month</string>
+    <string name="transactions_title">Transactions</string>
+    <string name="delete_hint">Long-press any transaction to delete it</string>
+    <string name="empty_transactions">No transactions this month.\nTap the + button below to add your first transaction.</string>
+    <string name="add_transaction">Add new transaction</string>
+    <string name="logout">Log out</string>
+
+    <!-- Sync -->
+    <string name="action_sync">Sync now</string>
+    <string name="syncing">Syncing…</string>
+    <string name="sync_done">Sync complete</string>
+    <string name="sync_failed">Sync failed — will retry later</string>
+    <string name="sync_last">Last synced: %1$s</string>
+    <string name="sync_never">Not synced yet</string>
+    <string name="sync_offline">Offline — will sync when the internet is back</string>
+    <string name="sync_guest_hint">Guest mode — log in to back up your data to the cloud</string>
+
+    <!-- Language -->
+    <string name="language_label">Language</string>
+    <string name="language_bn">বাংলা</string>
+    <string name="language_en">English</string>
+
+    <!-- Add transaction -->
+    <string name="add_title">New transaction</string>
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+    <string name="hint_amount">Amount (৳)</string>
+    <string name="label_category">Category</string>
+    <string name="hint_note">Note (optional)</string>
+    <string name="hint_date">Date</string>
+    <string name="btn_save">Save</string>
+    <string name="amount_invalid">Please enter a valid amount</string>
+    <string name="category_required">Please choose a category</string>
+    <string name="transaction_added">Transaction added</string>
+    <string name="save_failed">Could not save</string>
+
+    <!-- Delete -->
+    <string name="delete_title">Delete this transaction?</string>
+    <string name="delete_message">%1$s — %2$s\nThis entry will be removed from your records.</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="transaction_deleted">Transaction deleted</string>
+    <string name="delete_failed">Could not delete</string>
+
+    <!-- Network errors (ApiClient) -->
+    <string name="error_network">Network problem, please try again</string>
+    <string name="error_no_response">No response from the server</string>
+    <string name="error_bad_response">Could not understand the server response</string>
+    <string name="error_unknown">Something went wrong</string>
+
+    <!-- Default categories -->
+    <string-array name="categories_income">
+        <item>Salary</item>
+        <item>Business</item>
+        <item>Freelance</item>
+        <item>Other income</item>
+    </string-array>
+    <string-array name="categories_expense">
+        <item>Food</item>
+        <item>Transport</item>
+        <item>House rent</item>
+        <item>Groceries</item>
+        <item>Mobile/Internet</item>
+        <item>Medical</item>
+        <item>Education</item>
+        <item>Other expense</item>
+    </string-array>
+</resources>
