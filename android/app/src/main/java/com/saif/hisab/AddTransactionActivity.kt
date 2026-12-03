@@ -1,6 +1,5 @@
 package com.saif.hisab
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -9,15 +8,18 @@ import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.saif.hisab.data.CategoryEntity
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 class AddTransactionActivity : BaseActivity() {
 
@@ -153,7 +155,7 @@ class AddTransactionActivity : BaseActivity() {
 
     private fun showManageCategories() {
         val mine = customCategories.filter { it.type == selectedType }
-        val builder = AlertDialog.Builder(this)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.manage_categories)
             .setPositiveButton(R.string.add_category) { _, _ -> showAddCategory() }
             .setNegativeButton(R.string.btn_cancel, null)
@@ -177,7 +179,7 @@ class AddTransactionActivity : BaseActivity() {
             setPadding(padding, padding / 2, padding, 0)
             addView(input)
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.add_category)
             .setView(container)
             .setPositiveButton(R.string.btn_add) { _, _ ->
@@ -201,7 +203,7 @@ class AddTransactionActivity : BaseActivity() {
     }
 
     private fun confirmDeleteCategory(category: CategoryEntity) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_category_title)
             .setMessage(getString(R.string.delete_category_message, category.name))
             .setPositiveButton(R.string.btn_delete) { _, _ ->
@@ -221,17 +223,20 @@ class AddTransactionActivity : BaseActivity() {
     }
 
     private fun pickDate() {
-        val dialog = DatePickerDialog(
-            this,
-            { _, year, month, dayOfMonth ->
-                selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
-                updateDateText()
-            },
-            selectedDate.year,
-            selectedDate.monthValue - 1,
-            selectedDate.dayOfMonth
-        )
-        dialog.show()
+        // Material date picker: follows the app theme (colors, mode, shape)
+        // unlike the framework DatePickerDialog.
+        val selection = selectedDate.atStartOfDay(ZoneOffset.UTC)
+            .toInstant().toEpochMilli()
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText(R.string.hint_date)
+            .setSelection(selection)
+            .build()
+        picker.addOnPositiveButtonClickListener { millis ->
+            selectedDate = Instant.ofEpochMilli(millis)
+                .atZone(ZoneOffset.UTC).toLocalDate()
+            updateDateText()
+        }
+        picker.show(supportFragmentManager, "date_picker")
     }
 
     private fun doSave() {

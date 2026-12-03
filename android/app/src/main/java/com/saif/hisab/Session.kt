@@ -17,7 +17,15 @@ object Session {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_LANGUAGE_CHOSEN = "language_chosen"
     private const val KEY_LANGUAGE_DETECTED = "language_detected"
+    // v3 language flags. These use NEW key names on purpose: no v1/v2 install
+    // has them, so every upgrade reads them as "not set" and gets the one-time
+    // region detection on first v3 launch — even though those versions already
+    // persisted a language value (the v2 detection was skipped for upgraders
+    // because it keyed off values the old versions had already written).
+    private const val KEY_USER_CHOSEN_LANGUAGE = "user_chosen_language"
+    private const val KEY_REGION_DETECTED = "region_detected_v3"
     private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_COLOR_THEME = "color_theme"
     private const val KEY_BUDGET = "monthly_budget"
 
     const val LANG_BN = "bn"
@@ -27,6 +35,15 @@ object Session {
     const val THEME_SYSTEM = 0
     const val THEME_LIGHT = 1
     const val THEME_DARK = 2
+
+    /** Color themes (independent of the light/dark mode). Emerald = default. */
+    const val COLOR_EMERALD = 0
+    const val COLOR_RED = 1
+    const val COLOR_BLUE = 2
+    const val COLOR_GREEN = 3
+    const val COLOR_YELLOW = 4
+    const val COLOR_PINK = 5
+    const val COLOR_PURPLE = 6
 
     private lateinit var prefs: SharedPreferences
 
@@ -100,7 +117,24 @@ object Session {
             .putString(KEY_LANGUAGE, lang)
             .putBoolean(KEY_LANGUAGE_CHOSEN, true)
             .putBoolean(KEY_LANGUAGE_DETECTED, true)
+            .putBoolean(KEY_USER_CHOSEN_LANGUAGE, true)
             .apply()
+    }
+
+    /**
+     * True only when the user has explicitly picked a language in the app
+     * (v3 flag — upgrades from v1/v2 read false even if a language value was
+     * inherited). An explicit choice permanently stops auto-detection.
+     */
+    fun hasUserChosenLanguage(): Boolean =
+        prefs.getBoolean(KEY_USER_CHOSEN_LANGUAGE, false)
+
+    /** True once the one-time v3 region detection has produced a result. */
+    fun hasRegionDetected(): Boolean = prefs.getBoolean(KEY_REGION_DETECTED, false)
+
+    /** Records that the one-time v3 region detection has finished. */
+    fun markRegionDetected() {
+        prefs.edit().putBoolean(KEY_REGION_DETECTED, true).apply()
     }
 
     /** Stores the first-run detected language (not a user choice). */
@@ -120,6 +154,15 @@ object Session {
 
     fun setThemeMode(mode: Int) {
         prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
+    }
+
+    // ---------- Color theme ----------
+
+    /** One of COLOR_EMERALD … COLOR_PURPLE. Default: Emerald. */
+    fun colorTheme(): Int = prefs.getInt(KEY_COLOR_THEME, COLOR_EMERALD)
+
+    fun setColorTheme(color: Int) {
+        prefs.edit().putInt(KEY_COLOR_THEME, color).apply()
     }
 
     // ---------- Monthly budget ----------

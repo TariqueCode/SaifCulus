@@ -27,8 +27,10 @@ class MonthlyChartView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
 
+    // Income bars follow the active color theme's primary color; expense
+    // bars keep the semantic expense color.
     private val incomePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.income)
+        color = attrColor(com.google.android.material.R.attr.colorPrimary)
         style = Paint.Style.FILL
     }
     private val expensePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

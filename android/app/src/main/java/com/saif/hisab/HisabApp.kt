@@ -28,30 +28,48 @@ class HisabApp : Application() {
     }
 
     /**
-     * Applies the stored language. On the very first launch (no user choice
-     * and no earlier detection) the language is detected from the region:
-     * local signals first; if none match, a best-effort IP country lookup on
-     * a background thread (the UI is never blocked — English is applied
-     * provisionally and Bengali replaces it if the lookup returns "BD").
+     * Applies the app language.
+     *
+     * An explicit in-app language choice always wins and permanently stops
+     * auto-detection. Otherwise, on the FIRST v3 launch the region detection
+     * runs once and its result is applied — crucially this also happens for
+     * upgrades from v1/v2: those versions persisted a language value without
+     * ever recording an explicit user choice, and v2's detection keyed off
+     * that inherited state, so it never fired for upgraders (the owner's
+     * "language was supposed to become Bengali by IP, but it didn't" bug).
+     * v3 keys the decision off two new flags instead: "user explicitly chose"
+     * and "region detection already ran".
+     *
+     * Local signals (Bengali locale, BD SIM/network country, Asia/Dhaka
+     * timezone, IN + Bengali) are the primary evidence; the non-blocking IP
+     * country lookup is an additional BD-positive signal with silent
+     * fallback. If the IP lookup cannot complete (offline), detection is
+     * left unmarked and retried on the next launch.
      */
     private fun resolveLanguage() {
-        if (Session.hasChosenLanguage() || Session.hasDetectedLanguage()) {
+        if (Session.hasUserChosenLanguage() || Session.hasRegionDetected()) {
             applyLocales(Session.language())
             return
         }
         val local = LanguageDetector.detectLocal(this)
         if (local != null) {
             Session.setDetectedLanguage(local)
+            Session.markRegionDetected()
             applyLocales(local)
             return
         }
-        Session.setDetectedLanguage(Session.LANG_EN)
+        // No local signal: English provisionally (never blocks the UI); the
+        // background IP lookup can still positively identify Bangladesh.
         applyLocales(Session.LANG_EN)
         thread(name = "lang-ip-detect") {
-            if (LanguageDetector.fetchIpCountry() == "BD") {
-                Session.setDetectedLanguage(Session.LANG_BN)
-                applyLocales(Session.LANG_BN)
+            val country = LanguageDetector.fetchIpCountry()
+            if (country != null) {
+                val lang = if (country == "BD") Session.LANG_BN else Session.LANG_EN
+                Session.setDetectedLanguage(lang)
+                Session.markRegionDetected()
+                applyLocales(lang)
             }
+            // country == null: lookup failed — stay unmarked, retry next launch.
         }
     }
 

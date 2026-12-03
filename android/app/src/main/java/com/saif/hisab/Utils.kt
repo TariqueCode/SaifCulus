@@ -80,6 +80,16 @@ fun YearMonth.label(): String =
 fun String.localizedDigits(): String =
     if (Session.isBengali()) toBengaliDigits() else this
 
+/** Resolves a theme attribute (e.g. a Material color attr) to a color int. */
+fun android.content.Context.themeColor(attr: Int): Int {
+    val typed = android.util.TypedValue()
+    return if (theme.resolveAttribute(attr, typed, true)) {
+        typed.data
+    } else {
+        androidx.core.content.ContextCompat.getColor(this, R.color.text_secondary)
+    }
+}
+
 /** Short axis label for the chart: "Dec" (en) or "ডিসে" (bn). */
 fun YearMonth.shortLabel(): String =
     if (Session.isBengali()) {

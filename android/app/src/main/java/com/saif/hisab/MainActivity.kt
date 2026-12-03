@@ -1,17 +1,20 @@
 package com.saif.hisab
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.widget.addTextChangedListener
@@ -23,9 +26,11 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
+import com.saif.hisab.data.CategoryEntity
 import com.saif.hisab.data.MonthData
 import com.saif.hisab.data.SyncResult
 import com.saif.hisab.data.TransactionEntity
@@ -39,29 +44,53 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.YearMonth
 
+/**
+ * App shell: a toolbar, four tabs (Home / Transactions / Stats / Settings)
+ * switched by the LiquidBottomBar, and the shared month state, Room
+ * observation and cloud sync for all of them.
+ */
 class MainActivity : BaseActivity() {
 
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var navBar: LiquidBottomBar
+
+    // Tab containers
     private lateinit var swipeRefresh: SwipeRefreshLayout
+    private lateinit var txnContainer: LinearLayout
+    private lateinit var statsContainer: View
+    private lateinit var settingsContainer: View
+
+    // Home tab
     private lateinit var tvWelcome: TextView
-    private lateinit var tvAccountStatus: TextView
-    private lateinit var tvSyncStatus: TextView
-    private lateinit var btnAccountAction: MaterialButton
     private lateinit var tvBalance: TextView
     private lateinit var tvIncome: TextView
     private lateinit var tvExpense: TextView
     private lateinit var tvMonth: TextView
-    private lateinit var layoutEmpty: LinearLayout
-    private lateinit var tvEmptyText: TextView
-    private lateinit var tvCategoryEmpty: TextView
-    private lateinit var pbMain: ProgressBar
-    private lateinit var rvTransactions: RecyclerView
-    private lateinit var rvCategories: RecyclerView
-    private lateinit var etSearch: TextInputEditText
     private lateinit var chartView: MonthlyChartView
     private lateinit var tvBudgetStatus: TextView
     private lateinit var pbBudget: LinearProgressIndicator
     private lateinit var btnBudgetAction: MaterialButton
+    private lateinit var pbMain: ProgressBar
+
+    // Transactions tab
+    private lateinit var tvMonthTxn: TextView
+    private lateinit var etSearch: TextInputEditText
+    private lateinit var rvTransactions: RecyclerView
+    private lateinit var layoutEmpty: LinearLayout
+    private lateinit var tvEmptyText: TextView
+
+    // Stats tab
+    private lateinit var chartViewStats: MonthlyChartView
+    private lateinit var rvCategories: RecyclerView
+    private lateinit var tvCategoryEmpty: TextView
+
+    // Settings tab
+    private lateinit var tvSettingsName: TextView
+    private lateinit var tvSettingsSync: TextView
+    private lateinit var btnSettingsAccount: MaterialButton
+    private lateinit var tvThemeName: TextView
+    private lateinit var layoutSwatches: LinearLayout
+    private lateinit var tvSettingsBudget: TextView
 
     private val transactionAdapter = TransactionAdapter(
         onClick = { txn -> openEdit(txn) },
@@ -72,10 +101,14 @@ class MainActivity : BaseActivity() {
     private val monthFlow = MutableStateFlow(YearMonth.now())
     private var animateNextListBind = true
     private var syncJob: Job? = null
+    private var currentTab = TAB_HOME
 
     /** Latest unfiltered month data (source for budget + exports). */
     private var currentData: MonthData = MonthData()
     private var searchQuery: String = ""
+
+    /** Custom categories, kept current from Room (Settings management). */
+    private var customCategories: List<CategoryEntity> = emptyList()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,85 +117,77 @@ class MainActivity : BaseActivity() {
 
         toolbar = findViewById(R.id.toolbar)
         toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.action_sync -> {
-                    manualSync(showToast = true)
-                    true
-                }
-                R.id.action_logout -> {
-                    logout()
-                    true
-                }
-                R.id.action_lang_bn -> {
-                    switchLanguage(Session.LANG_BN)
-                    true
-                }
-                R.id.action_lang_en -> {
-                    switchLanguage(Session.LANG_EN)
-                    true
-                }
-                R.id.action_theme_system -> {
-                    switchThemeMode(Session.THEME_SYSTEM)
-                    true
-                }
-                R.id.action_theme_light -> {
-                    switchThemeMode(Session.THEME_LIGHT)
-                    true
-                }
-                R.id.action_theme_dark -> {
-                    switchThemeMode(Session.THEME_DARK)
-                    true
-                }
-                R.id.action_set_budget -> {
-                    showBudgetDialog()
-                    true
-                }
-                R.id.action_export_csv -> {
-                    exportStatement(pdf = false)
-                    true
-                }
-                R.id.action_export_pdf -> {
-                    exportStatement(pdf = true)
-                    true
-                }
-                else -> false
+            if (item.itemId == R.id.action_sync) {
+                manualSync(showToast = true)
+                true
+            } else {
+                false
             }
         }
 
+        navBar = findViewById(R.id.navBar)
         swipeRefresh = findViewById(R.id.swipeRefresh)
+        txnContainer = findViewById(R.id.txnContainer)
+        statsContainer = findViewById(R.id.statsContainer)
+        settingsContainer = findViewById(R.id.settingsContainer)
+
+        // Home
         tvWelcome = findViewById(R.id.tvWelcome)
-        tvAccountStatus = findViewById(R.id.tvAccountStatus)
-        tvSyncStatus = findViewById(R.id.tvSyncStatus)
-        btnAccountAction = findViewById(R.id.btnAccountAction)
         tvBalance = findViewById(R.id.tvBalance)
         tvIncome = findViewById(R.id.tvIncome)
         tvExpense = findViewById(R.id.tvExpense)
         tvMonth = findViewById(R.id.tvMonth)
-        layoutEmpty = findViewById(R.id.layoutEmpty)
-        tvEmptyText = findViewById(R.id.tvEmptyText)
-        tvCategoryEmpty = findViewById(R.id.tvCategoryEmpty)
-        pbMain = findViewById(R.id.pbMain)
-        rvTransactions = findViewById(R.id.rvTransactions)
-        rvCategories = findViewById(R.id.rvCategories)
-        etSearch = findViewById(R.id.etSearch)
         chartView = findViewById(R.id.chartView)
         tvBudgetStatus = findViewById(R.id.tvBudgetStatus)
         pbBudget = findViewById(R.id.pbBudget)
         btnBudgetAction = findViewById(R.id.btnBudgetAction)
+        pbMain = findViewById(R.id.pbMain)
+
+        // Transactions
+        tvMonthTxn = findViewById(R.id.tvMonthTxn)
+        etSearch = findViewById(R.id.etSearch)
+        rvTransactions = findViewById(R.id.rvTransactions)
+        layoutEmpty = findViewById(R.id.layoutEmpty)
+        tvEmptyText = findViewById(R.id.tvEmptyText)
+
+        // Stats
+        chartViewStats = findViewById(R.id.chartViewStats)
+        rvCategories = findViewById(R.id.rvCategories)
+        tvCategoryEmpty = findViewById(R.id.tvCategoryEmpty)
+
+        // Settings
+        tvSettingsName = findViewById(R.id.tvSettingsName)
+        tvSettingsSync = findViewById(R.id.tvSettingsSync)
+        btnSettingsAccount = findViewById(R.id.btnSettingsAccount)
+        tvThemeName = findViewById(R.id.tvThemeName)
+        layoutSwatches = findViewById(R.id.layoutSwatches)
+        tvSettingsBudget = findViewById(R.id.tvSettingsBudget)
 
         val btnPrev: Button = findViewById(R.id.btnPrevMonth)
         val btnNext: Button = findViewById(R.id.btnNextMonth)
-        val fabAdd: FloatingActionButton = findViewById(R.id.fabAdd)
+        val btnPrevTxn: Button = findViewById(R.id.btnPrevMonthTxn)
+        val btnNextTxn: Button = findViewById(R.id.btnNextMonthTxn)
+        val btnExportCsv: MaterialButton = findViewById(R.id.btnExportCsv)
+        val btnExportPdf: MaterialButton = findViewById(R.id.btnExportPdf)
+        val rowBudget: LinearLayout = findViewById(R.id.rowBudget)
+        val rowCategories: LinearLayout = findViewById(R.id.rowCategories)
 
         rvTransactions.layoutManager = LinearLayoutManager(this)
         rvTransactions.adapter = transactionAdapter
-        rvTransactions.isNestedScrollingEnabled = false
 
         rvCategories.layoutManager = LinearLayoutManager(this)
         rvCategories.adapter = categoryAdapter
         rvCategories.isNestedScrollingEnabled = false
 
-        swipeRefresh.setColorSchemeResources(R.color.primary)
+        navBar.onTabSelected = { tab -> showTab(tab) }
+        navBar.onAddClicked = {
+            startActivity(Intent(this, AddTransactionActivity::class.java))
+        }
+        showTab(TAB_HOME)
+
+        swipeRefresh.setColorSchemeColors(
+            themeColor(com.google.android.material.R.attr.colorPrimary)
+        )
         swipeRefresh.setOnRefreshListener {
             // Local data is always current; pull-to-refresh means "sync now".
             if (Session.isLoggedIn()) {
@@ -172,20 +197,28 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        btnPrev.setOnClickListener {
+        val prevMonth = {
             animateNextListBind = true
             monthFlow.value = monthFlow.value.minusMonths(1)
         }
-        btnNext.setOnClickListener {
+        val nextMonth = {
             animateNextListBind = true
             monthFlow.value = monthFlow.value.plusMonths(1)
         }
-        fabAdd.setOnClickListener {
-            startActivity(Intent(this, AddTransactionActivity::class.java))
-        }
-        btnAccountAction.setOnClickListener {
+        btnPrev.setOnClickListener { prevMonth() }
+        btnNext.setOnClickListener { nextMonth() }
+        btnPrevTxn.setOnClickListener { prevMonth() }
+        btnNextTxn.setOnClickListener { nextMonth() }
+
+        btnBudgetAction.setOnClickListener { showBudgetDialog() }
+        rowBudget.setOnClickListener { showBudgetDialog() }
+        rowCategories.setOnClickListener { showCategoryTypeChooser() }
+        btnExportCsv.setOnClickListener { exportStatement(pdf = false) }
+        btnExportPdf.setOnClickListener { exportStatement(pdf = true) }
+
+        btnSettingsAccount.setOnClickListener {
             if (Session.isLoggedIn()) {
-                logout()
+                confirmLogout()
             } else {
                 startActivity(
                     Intent(this, LoginActivity::class.java)
@@ -193,23 +226,24 @@ class MainActivity : BaseActivity() {
                 )
             }
         }
-        btnBudgetAction.setOnClickListener { showBudgetDialog() }
 
         etSearch.addTextChangedListener {
             searchQuery = it?.toString()?.trim().orEmpty()
-            bindData(currentData)
+            bindTransactions(currentData)
         }
 
-        refreshAccountBar()
-        refreshMenuStates()
+        setupSettingsControls()
+        refreshAccountUI()
 
-        // All dashboard data comes from Room; it updates itself on any change.
+        // All tab data comes from Room; it updates itself on any change.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     monthFlow.flatMapLatest { month -> repository.observeMonth(month) }
                         .collect { data ->
-                            tvMonth.text = monthFlow.value.label()
+                            val label = monthFlow.value.label()
+                            tvMonth.text = label
+                            tvMonthTxn.text = label
                             currentData = data
                             bindData(data)
                         }
@@ -217,12 +251,18 @@ class MainActivity : BaseActivity() {
                 launch {
                     repository.observeChartData().collect { bars ->
                         chartView.bars = bars
+                        chartViewStats.bars = bars
+                    }
+                }
+                launch {
+                    repository.observeCategories().collect { categories ->
+                        customCategories = categories
                     }
                 }
             }
         }
 
-        // Sync on dashboard start (merges any guest data into the account).
+        // Sync on start (merges any guest data into the account).
         if (Session.isLoggedIn()) {
             manualSync(showToast = false)
         }
@@ -230,10 +270,22 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshAccountBar()
-        refreshSyncStatus()
+        refreshAccountUI()
         refreshBudget()
     }
+
+    // ---------- Tabs ----------
+
+    private fun showTab(tab: Int) {
+        currentTab = tab
+        swipeRefresh.visibility = if (tab == TAB_HOME) View.VISIBLE else View.GONE
+        txnContainer.visibility = if (tab == TAB_TRANSACTIONS) View.VISIBLE else View.GONE
+        statsContainer.visibility = if (tab == TAB_STATS) View.VISIBLE else View.GONE
+        settingsContainer.visibility = if (tab == TAB_SETTINGS) View.VISIBLE else View.GONE
+        navBar.setSelected(tab, animate = true)
+    }
+
+    // ---------- Data binding ----------
 
     private fun bindData(data: MonthData) {
         tvIncome.text = data.income.formatMoney()
@@ -244,6 +296,11 @@ class MainActivity : BaseActivity() {
         categoryAdapter.submit(categories)
         tvCategoryEmpty.visibility = if (categories.isEmpty()) View.VISIBLE else View.GONE
 
+        bindTransactions(data)
+        refreshBudget()
+    }
+
+    private fun bindTransactions(data: MonthData) {
         val query = searchQuery
         val visible = if (query.isEmpty()) {
             data.transactions
@@ -272,7 +329,6 @@ class MainActivity : BaseActivity() {
             rvTransactions.scheduleLayoutAnimation()
             animateNextListBind = false
         }
-        refreshBudget()
     }
 
     // ---------- Budget ----------
@@ -284,6 +340,7 @@ class MainActivity : BaseActivity() {
             tvBudgetStatus.setTextColor(
                 ContextCompat.getColor(this, R.color.text_secondary)
             )
+            tvSettingsBudget.text = getString(R.string.budget_not_set)
             pbBudget.visibility = View.GONE
             btnBudgetAction.text = getString(R.string.budget_set_btn)
             return
@@ -296,6 +353,7 @@ class MainActivity : BaseActivity() {
         val progressText = getString(
             R.string.budget_progress, spent.formatMoney(), budget.formatMoney()
         )
+        tvSettingsBudget.text = progressText
         when {
             ratio >= 1.0 -> {
                 tvBudgetStatus.text = getString(R.string.budget_over) + "\n" + progressText
@@ -312,7 +370,9 @@ class MainActivity : BaseActivity() {
                 tvBudgetStatus.setTextColor(
                     ContextCompat.getColor(this, R.color.text_secondary)
                 )
-                pbBudget.setIndicatorColor(ContextCompat.getColor(this, R.color.primary))
+                pbBudget.setIndicatorColor(
+                    themeColor(com.google.android.material.R.attr.colorPrimary)
+                )
             }
         }
     }
@@ -334,7 +394,7 @@ class MainActivity : BaseActivity() {
             setPadding(padding, padding / 2, padding, 0)
             addView(input)
         }
-        val builder = AlertDialog.Builder(this)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.budget_dialog_title)
             .setView(container)
             .setPositiveButton(R.string.btn_save) { _, _ ->
@@ -356,6 +416,85 @@ class MainActivity : BaseActivity() {
             }
         }
         builder.show()
+    }
+
+    // ---------- Custom categories (Settings shortcut) ----------
+
+    private fun showCategoryTypeChooser() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.manage_categories)
+            .setItems(
+                arrayOf(
+                    getString(R.string.type_income),
+                    getString(R.string.type_expense)
+                )
+            ) { _, which ->
+                showManageCategories(if (which == 0) "income" else "expense")
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    private fun showManageCategories(type: String) {
+        val mine = customCategories.filter { it.type == type }
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.manage_categories)
+            .setPositiveButton(R.string.add_category) { _, _ -> showAddCategory(type) }
+            .setNegativeButton(R.string.btn_cancel, null)
+        if (mine.isEmpty()) {
+            builder.setMessage(R.string.no_custom_categories)
+        } else {
+            builder.setItems(mine.map { it.name }.toTypedArray()) { _, which ->
+                confirmDeleteCategory(mine[which])
+            }
+        }
+        builder.show()
+    }
+
+    private fun showAddCategory(type: String) {
+        val input = EditText(this).apply {
+            hint = getString(R.string.category_name_hint)
+            setSingleLine(true)
+        }
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val container = FrameLayout(this).apply {
+            setPadding(padding, padding / 2, padding, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.add_category)
+            .setView(container)
+            .setPositiveButton(R.string.btn_add) { _, _ ->
+                val name = input.text?.toString()?.trim().orEmpty()
+                if (name.isEmpty()) {
+                    toast(getString(R.string.category_empty_name))
+                } else {
+                    lifecycleScope.launch {
+                        val added = repository.addCategory(name, type)
+                        toast(
+                            getString(
+                                if (added) R.string.category_added else R.string.category_exists
+                            )
+                        )
+                    }
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    private fun confirmDeleteCategory(category: CategoryEntity) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_category_title)
+            .setMessage(getString(R.string.delete_category_message, category.name))
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                lifecycleScope.launch {
+                    repository.deleteCategory(category.id)
+                    toast(getString(R.string.category_deleted))
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     // ---------- Export (CSV / PDF) ----------
@@ -411,7 +550,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun confirmDelete(txn: TransactionEntity) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_title)
             .setMessage(
                 getString(
@@ -432,42 +571,135 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    // ---------- Account / sync status ----------
+    // ---------- Settings controls ----------
 
-    private fun refreshAccountBar() {
+    private fun setupSettingsControls() {
+        // Language (বাংলা / English).
+        val toggleLang: MaterialButtonToggleGroup = findViewById(R.id.toggleLangSettings)
+        toggleLang.check(
+            if (Session.isBengali()) R.id.btnLangBnS else R.id.btnLangEnS
+        )
+        toggleLang.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                switchLanguage(
+                    if (checkedId == R.id.btnLangBnS) Session.LANG_BN else Session.LANG_EN
+                )
+            }
+        }
+
+        // Mode (Device / Light / Dark) — separate from the color theme.
+        val toggleMode: MaterialButtonToggleGroup = findViewById(R.id.toggleModeSettings)
+        toggleMode.check(
+            when (Session.themeMode()) {
+                Session.THEME_LIGHT -> R.id.btnModeLight
+                Session.THEME_DARK -> R.id.btnModeDark
+                else -> R.id.btnModeDevice
+            }
+        )
+        toggleMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                switchThemeMode(
+                    when (checkedId) {
+                        R.id.btnModeLight -> Session.THEME_LIGHT
+                        R.id.btnModeDark -> Session.THEME_DARK
+                        else -> Session.THEME_SYSTEM
+                    }
+                )
+            }
+        }
+
+        buildSwatches()
+    }
+
+    private data class ThemeSwatch(val color: Int, val swatchRes: Int, val nameRes: Int)
+
+    private val themeSwatches = listOf(
+        ThemeSwatch(Session.COLOR_EMERALD, R.color.primary, R.string.theme_emerald),
+        ThemeSwatch(Session.COLOR_RED, R.color.red_primary, R.string.theme_red),
+        ThemeSwatch(Session.COLOR_BLUE, R.color.blue_primary, R.string.theme_blue),
+        ThemeSwatch(Session.COLOR_GREEN, R.color.green_primary, R.string.theme_green),
+        ThemeSwatch(Session.COLOR_YELLOW, R.color.yellow_primary, R.string.theme_yellow),
+        ThemeSwatch(Session.COLOR_PINK, R.color.pink_primary, R.string.theme_pink),
+        ThemeSwatch(Session.COLOR_PURPLE, R.color.purple_primary, R.string.theme_purple)
+    )
+
+    private fun buildSwatches() {
+        layoutSwatches.removeAllViews()
+        val selected = Session.colorTheme()
+        for (swatch in themeSwatches) {
+            val holder = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply {
+                    marginEnd = dp(8)
+                }
+                isClickable = true
+                isFocusable = true
+                contentDescription = getString(swatch.nameRes)
+                setOnClickListener { switchColorTheme(swatch.color) }
+            }
+            val circle = View(this).apply {
+                layoutParams = FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(ContextCompat.getColor(this@MainActivity, swatch.swatchRes))
+                }
+            }
+            holder.addView(circle)
+            if (swatch.color == selected) {
+                val ring = View(this).apply {
+                    layoutParams = FrameLayout.LayoutParams(dp(46), dp(46))
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.TRANSPARENT)
+                        setStroke(
+                            dp(2),
+                            themeColor(com.google.android.material.R.attr.colorPrimary)
+                        )
+                    }
+                }
+                holder.addView(ring)
+                val check = ImageView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
+                    setImageResource(R.drawable.ic_check)
+                    setColorFilter(
+                        themeColor(com.google.android.material.R.attr.colorOnPrimary)
+                    )
+                    contentDescription = getString(R.string.cd_selected)
+                }
+                holder.addView(check)
+                tvThemeName.text = getString(swatch.nameRes)
+            }
+            layoutSwatches.addView(holder)
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    // ---------- Account / sync ----------
+
+    private fun refreshAccountUI() {
         if (Session.isLoggedIn()) {
             val name = Session.displayName().orEmpty()
             tvWelcome.text = getString(R.string.welcome_user, name)
-            tvAccountStatus.text = name
-            btnAccountAction.text = getString(R.string.logout)
-            btnAccountAction.setIconResource(R.drawable.ic_logout)
+            tvSettingsName.text = name
+            btnSettingsAccount.text = getString(R.string.logout)
+            btnSettingsAccount.setIconResource(R.drawable.ic_logout)
         } else {
             tvWelcome.text = getString(R.string.welcome_guest)
-            tvAccountStatus.text = getString(R.string.guest_mode)
-            btnAccountAction.text = getString(R.string.btn_login)
-            btnAccountAction.setIconResource(R.drawable.ic_login)
+            tvSettingsName.text = getString(R.string.guest_mode)
+            btnSettingsAccount.text = getString(R.string.btn_login)
+            btnSettingsAccount.setIconResource(R.drawable.ic_login)
         }
         toolbar.menu.findItem(R.id.action_sync)?.isVisible = Session.isLoggedIn()
-        toolbar.menu.findItem(R.id.action_logout)?.isVisible = Session.isLoggedIn()
         refreshSyncStatus()
-    }
-
-    private fun refreshMenuStates() {
-        val checkedId = when (Session.themeMode()) {
-            Session.THEME_LIGHT -> R.id.action_theme_light
-            Session.THEME_DARK -> R.id.action_theme_dark
-            else -> R.id.action_theme_system
-        }
-        toolbar.menu.findItem(checkedId)?.isChecked = true
     }
 
     private fun refreshSyncStatus() {
         if (!Session.isLoggedIn()) {
-            tvSyncStatus.text = getString(R.string.sync_guest_hint)
+            tvSettingsSync.text = getString(R.string.sync_guest_hint)
             return
         }
         val last = Session.lastSync()
-        tvSyncStatus.text = if (last != null) {
+        tvSettingsSync.text = if (last != null) {
             getString(R.string.sync_last, last.localizedDigits())
         } else {
             getString(R.string.sync_never)
@@ -480,7 +712,7 @@ class MainActivity : BaseActivity() {
             return
         }
         if (syncJob?.isActive == true) return
-        tvSyncStatus.text = getString(R.string.syncing)
+        tvSettingsSync.text = getString(R.string.syncing)
         pbMain.visibility = View.VISIBLE
         syncJob = lifecycleScope.launch {
             val result = repository.syncNow()
@@ -492,12 +724,21 @@ class MainActivity : BaseActivity() {
                     if (showToast) toast(getString(R.string.sync_done))
                 }
                 is SyncResult.Failed -> {
-                    tvSyncStatus.text = getString(R.string.sync_offline)
+                    tvSettingsSync.text = getString(R.string.sync_offline)
                     if (showToast) toast(getString(R.string.sync_failed))
                 }
                 SyncResult.NotLoggedIn -> refreshSyncStatus()
             }
         }
+    }
+
+    private fun confirmLogout() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.logout)
+            .setMessage(R.string.logout_message)
+            .setPositiveButton(R.string.logout) { _, _ -> logout() }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun logout() {
@@ -510,5 +751,12 @@ class MainActivity : BaseActivity() {
 
     private fun toast(msg: String) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        private const val TAB_HOME = 0
+        private const val TAB_TRANSACTIONS = 1
+        private const val TAB_STATS = 2
+        private const val TAB_SETTINGS = 3
     }
 }
