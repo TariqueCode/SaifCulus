@@ -56,13 +56,12 @@
 
     <!-- ===== Dialogs =====
          Every dialog is built with MaterialAlertDialogBuilder, which picks
-         up this overlay from the app theme: a 24dp-rounded background filled
-         with the theme's surface color; title, body and button colors come
-         from the Material overlay and follow the active color theme and the
-         light/dark mode — no default gray platform dialogs anywhere. -->
-    <style name="ThemeOverlay.SaifCulus.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="materialDialogBackground">@drawable/bg_dialog</item>
-    </style>
+         up this overlay from the app theme: Material3's own dialog surface
+         (rounded shape filled with the theme's surface color); title, body
+         and button colors come from the Material overlay and follow the
+         active color theme and the light/dark mode — no default gray
+         platform dialogs anywhere. -->
+    <style name="ThemeOverlay.SaifCulus.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog" />
 
     <!-- ===== Color themes =====
          Each overrides only the Material color attributes; the dark scheme
