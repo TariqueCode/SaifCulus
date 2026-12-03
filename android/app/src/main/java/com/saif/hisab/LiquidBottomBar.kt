@@ -29,6 +29,7 @@ import androidx.core.graphics.ColorUtils
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -364,7 +365,7 @@ class LiquidBottomBar @JvmOverloads constructor(
                     3f, 0f, 1f * density, Color.argb(70, 0, 0, 0)
                 )
             } else {
-                label.clearShadowLayer()
+                label.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
             }
         }
     }
