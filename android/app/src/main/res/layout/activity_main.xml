@@ -10,7 +10,7 @@
         android:id="@+id/toolbar"
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@drawable/bg_topbar_brand"
         app:contentInsetEnd="0dp"
         app:contentInsetStart="0dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -25,12 +25,12 @@
             android:paddingStart="16dp"
             android:paddingEnd="10dp">
 
-            <!-- Brand: the long logo on a deep-navy plaque, so it reads the
-                 same on every color theme. -->
+            <!-- Brand: the transparent long logo sits directly on the
+                 permanent brand band (bg_topbar_brand, literal logo colors),
+                 so it reads the same on every theme and in light/dark. -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_logo_plaque"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="10dp"
@@ -59,7 +59,7 @@
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/action_sync"
                 android:src="@drawable/ic_sync"
-                app:tint="?attr/colorOnPrimary" />
+                app:tint="#FFFFFF" />
 
             <!-- Profile avatar: the user's photo when set, else the initial
                  letter, else a person icon for guests. Tapping opens the
@@ -70,6 +70,7 @@
                 android:layout_height="42dp"
                 android:layout_marginStart="2dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:foreground="@drawable/bg_topbar_avatar_ring"
                 android:contentDescription="@string/profile_title">
 
                 <TextView
@@ -77,10 +78,9 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_icon_circle"
-                    android:backgroundTint="?attr/colorPrimaryContainer"
+                    android:background="@drawable/bg_topbar_avatar_disc"
                     android:gravity="center"
-                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -89,20 +89,19 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_icon_circle"
-                    android:backgroundTint="?attr/colorPrimaryContainer"
+                    android:background="@drawable/bg_topbar_avatar_disc"
                     android:contentDescription="@string/cd_account"
                     android:padding="7dp"
                     android:src="@drawable/ic_account"
                     android:visibility="gone"
-                    app:tint="?attr/colorOnPrimaryContainer" />
+                    app:tint="#FFFFFF" />
 
                 <ImageView
                     android:id="@+id/ivAvatarPhoto"
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_avatar_circle"
+                    android:background="@drawable/bg_topbar_avatar_disc"
                     android:clipToOutline="true"
                     android:contentDescription="@string/cd_profile_photo"
                     android:scaleType="centerCrop"
@@ -1062,7 +1061,6 @@
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="30dp"
                     android:layout_marginBottom="8dp"
-                    android:background="@drawable/bg_logo_plaque"
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
