@@ -30,6 +30,7 @@
         <item name="colorError">@color/error</item>
         <item name="colorOnError">@color/on_error</item>
         <item name="colorOutline">@color/outline</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SaifCulus.AlertDialog</item>
         <item name="android:statusBarColor">@color/primary_dark</item>
         <item name="android:navigationBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">false</item>

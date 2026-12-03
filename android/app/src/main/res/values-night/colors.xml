@@ -29,4 +29,72 @@
     <color name="on_error">#601410</color>
 
     <color name="ic_launcher_background">#0B6E4F</color>
+
+    <!-- ===== Color themes (dark schemes) ===== -->
+
+    <!-- Red -->
+    <color name="red_primary">#FFB4A8</color>
+    <color name="red_on_primary">#5F1410</color>
+    <color name="red_primary_container">#7E2A20</color>
+    <color name="red_on_primary_container">#FFDAD3</color>
+    <color name="red_secondary">#D8A49C</color>
+    <color name="red_on_secondary">#3A1B16</color>
+    <color name="red_secondary_container">#55332D</color>
+    <color name="red_on_secondary_container">#F5D5CF</color>
+    <color name="red_status">#5F1410</color>
+
+    <!-- Blue -->
+    <color name="blue_primary">#A8C7FA</color>
+    <color name="blue_on_primary">#0A305F</color>
+    <color name="blue_primary_container">#004A77</color>
+    <color name="blue_on_primary_container">#D3E3FD</color>
+    <color name="blue_secondary">#A9C0E0</color>
+    <color name="blue_on_secondary">#17304F</color>
+    <color name="blue_secondary_container">#2C4562</color>
+    <color name="blue_on_secondary_container">#D3E3FD</color>
+    <color name="blue_status">#0A305F</color>
+
+    <!-- Green -->
+    <color name="green_primary">#7DD88D</color>
+    <color name="green_on_primary">#0B3D17</color>
+    <color name="green_primary_container">#1E5128</color>
+    <color name="green_on_primary_container">#B7F0BC</color>
+    <color name="green_secondary">#A5C8A2</color>
+    <color name="green_on_secondary">#1C3319</color>
+    <color name="green_secondary_container">#2E4A2C</color>
+    <color name="green_on_secondary_container">#C2E8BC</color>
+    <color name="green_status">#0B3D17</color>
+
+    <!-- Yellow (amber / gold) -->
+    <color name="yellow_primary">#EAC25C</color>
+    <color name="yellow_on_primary">#3F2E00</color>
+    <color name="yellow_primary_container">#584400</color>
+    <color name="yellow_on_primary_container">#FFE08A</color>
+    <color name="yellow_secondary">#CFC09A</color>
+    <color name="yellow_on_secondary">#37300F</color>
+    <color name="yellow_secondary_container">#4F4526</color>
+    <color name="yellow_on_secondary_container">#EFE3C0</color>
+    <color name="yellow_status">#3F2E00</color>
+
+    <!-- Pink -->
+    <color name="pink_primary">#FFB1C7</color>
+    <color name="pink_on_primary">#5E1133</color>
+    <color name="pink_primary_container">#7D2949</color>
+    <color name="pink_on_primary_container">#FFD9E2</color>
+    <color name="pink_secondary">#E3B7C5</color>
+    <color name="pink_on_secondary">#41222E</color>
+    <color name="pink_secondary_container">#5B3542</color>
+    <color name="pink_on_secondary_container">#F9DEE6</color>
+    <color name="pink_status">#5E1133</color>
+
+    <!-- Purple -->
+    <color name="purple_primary">#D0BCFF</color>
+    <color name="purple_on_primary">#381E72</color>
+    <color name="purple_primary_container">#4F378B</color>
+    <color name="purple_on_primary_container">#EADDFF</color>
+    <color name="purple_secondary">#CCC2DC</color>
+    <color name="purple_on_secondary">#332D41</color>
+    <color name="purple_secondary_container">#4A4458</color>
+    <color name="purple_on_secondary_container">#E8DEF8</color>
+    <color name="purple_status">#381E72</color>
 </resources>
