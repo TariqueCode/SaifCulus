@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
             android:text="@string/register_title"
-            android:textColor="@color/primary_dark"
+            android:textColor="?attr/colorPrimary"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/register_subtitle"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -100,7 +100,7 @@
             android:layout_marginTop="28dp"
             android:padding="8dp"
             android:text="@string/link_login"
-            android:textColor="@color/primary"
+            android:textColor="?attr/colorPrimary"
             android:textSize="15sp" />
 
     </LinearLayout>

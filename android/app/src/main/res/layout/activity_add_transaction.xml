@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/colorBackground"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -11,6 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorPrimary"
+        app:navigationContentDescription="@string/cd_back"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@android:color/white"
         app:title="@string/add_title"
@@ -35,23 +36,21 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTypeIncome"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.SaifCulus.ToggleButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/type_income"
-                    app:icon="@drawable/ic_income"
-                    app:iconTint="?attr/colorPrimary" />
+                    app:icon="@drawable/ic_income" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTypeExpense"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.SaifCulus.ToggleButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/type_expense"
-                    app:icon="@drawable/ic_expense"
-                    app:iconTint="?attr/colorPrimary" />
+                    app:icon="@drawable/ic_expense" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -75,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="@string/label_category"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -84,13 +83,23 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:padding="10dp" />
+                android:background="@drawable/bg_spinner"
+                android:padding="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnManageCategories"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="@string/manage_categories"
+                app:icon="@drawable/ic_edit" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="10dp"
                 android:hint="@string/hint_note">
 
                 <com.google.android.material.textfield.TextInputEditText

@@ -4,11 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    android:background="@color/header_bg"
+    android:background="?attr/colorPrimaryContainer"
     android:paddingStart="10dp"
     android:paddingTop="6dp"
     android:paddingEnd="10dp"
     android:paddingBottom="6dp"
-    android:textColor="@color/primary_dark"
+    android:textColor="?attr/colorOnPrimaryContainer"
     android:textSize="14sp"
     android:textStyle="bold" />

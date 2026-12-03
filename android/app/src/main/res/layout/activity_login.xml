@@ -24,25 +24,72 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLangBn"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.SaifCulus.ToggleButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/language_bn" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLangEn"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.SaifCulus.ToggleButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/language_en" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Theme switcher: device / light / dark -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/theme_label"
+                android:src="@drawable/ic_theme"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleTheme"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnThemeSystem"
+                    style="@style/Widget.SaifCulus.ToggleButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/theme_system" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnThemeLight"
+                    style="@style/Widget.SaifCulus.ToggleButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/theme_light" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnThemeDark"
+                    style="@style/Widget.SaifCulus.ToggleButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/theme_dark" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/ivLogo"
             android:layout_width="96dp"
             android:layout_height="96dp"
             android:layout_marginTop="32dp"
-            android:contentDescription="@string/app_name"
+            android:contentDescription="@string/cd_logo"
             android:src="@drawable/avd_logo" />
 
         <TextView
@@ -50,7 +97,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/app_name"
-            android:textColor="@color/primary_dark"
+            android:textColor="?attr/colorPrimary"
             android:textSize="30sp"
             android:textStyle="bold" />
 
@@ -59,7 +106,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/login_tagline"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -117,14 +164,14 @@
             android:layout_marginTop="20dp"
             android:padding="8dp"
             android:text="@string/link_register"
-            android:textColor="@color/primary"
+            android:textColor="?attr/colorPrimary"
             android:textSize="15sp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="16dp"
-            android:background="@color/header_bg" />
+            android:background="@color/outline" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuest"
