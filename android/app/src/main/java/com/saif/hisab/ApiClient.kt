@@ -68,7 +68,53 @@ object ApiClient {
         post("sync.php", body, token, cb)
     }
 
+    /**
+     * GET profile.php — the account profile: {name, username, created_at,
+     * avatar} (avatar is the stored base64 JPEG, or null).
+     */
+    fun getProfile(token: String, cb: ApiCallback) {
+        get("profile.php", token, cb)
+    }
+
+    /**
+     * POST update_profile.php — updates only the fields that are non-null:
+     * the display [name] and/or the base64-encoded JPEG [avatarBase64].
+     */
+    fun updateProfile(
+        token: String,
+        name: String?,
+        avatarBase64: String?,
+        cb: ApiCallback
+    ) {
+        val body = JSONObject()
+        if (name != null) body.put("name", name)
+        if (avatarBase64 != null) body.put("avatar", avatarBase64)
+        post("update_profile.php", body, token, cb)
+    }
+
+    /**
+     * POST change_password.php — verifies [currentPassword] on the server and
+     * replaces it with [newPassword]. Server error codes: "wrong_password",
+     * "weak_password".
+     */
+    fun changePassword(token: String, currentPassword: String, newPassword: String, cb: ApiCallback) {
+        val body = JSONObject()
+            .put("current_password", currentPassword)
+            .put("new_password", newPassword)
+        post("change_password.php", body, token, cb)
+    }
+
     // ---------- internals ----------
+
+    private fun get(path: String, token: String?, cb: ApiCallback) {
+        val builder = Request.Builder()
+            .url(API_BASE + path)
+            .get()
+        if (!token.isNullOrEmpty()) {
+            builder.header("Authorization", "Bearer $token")
+        }
+        execute(builder.build(), cb)
+    }
 
     private fun post(path: String, body: JSONObject, token: String?, cb: ApiCallback) {
         val builder = Request.Builder()

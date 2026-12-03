@@ -1,11 +1,12 @@
 package com.saif.hisab
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import androidx.core.content.ContextCompat
 import com.saif.hisab.data.MonthData
 import java.io.File
 import java.io.FileOutputStream
@@ -128,11 +129,19 @@ object StatementExporter {
 
             var rowsStartY: Float
             if (pageNumber == 1) {
-                // Header: logo mark + app name + statement title.
-                ContextCompat.getDrawable(context, R.drawable.ic_logo_vector)?.let { logo ->
-                    logo.setBounds(MARGIN.toInt(), 36, MARGIN.toInt() + 48, 84)
-                    logo.draw(canvas)
-                }
+                // Header: brand emblem + app name + statement title.
+                BitmapFactory.decodeResource(context.resources, R.drawable.logo_emblem)
+                    ?.let { logo ->
+                        // Emblem aspect ≈ 1.38:1 — 48pt wide, centered
+                        // vertically in the header band (36..84).
+                        val logoH = 48f * logo.height.toFloat() / logo.width.toFloat()
+                        val top = 36f + (48f - logoH) / 2f
+                        canvas.drawBitmap(
+                            logo, null,
+                            RectF(MARGIN, top, MARGIN + 48f, top + logoH),
+                            null
+                        )
+                    }
                 canvas.drawText(context.getString(R.string.app_name), 100f, 62f, titlePaint)
                 canvas.drawText(
                     context.getString(R.string.statement_title, month.label()),

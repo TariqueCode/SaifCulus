@@ -1,5 +1,15 @@
 package com.saif.hisab
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.util.Base64
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -124,5 +134,144 @@ fun android.content.Context.localizedCategoryName(name: String): String {
         name
     } catch (e: Exception) {
         name
+    }
+}
+
+// ---------- Profile avatar (local cache of the account photo) ----------
+
+/** Local cache file for the signed-in user's profile photo (JPEG, 512×512). */
+fun Context.profileAvatarFile(): File = File(filesDir, "profile_avatar.jpg")
+
+/** Decoded cached profile photo, or null when none is stored / unreadable. */
+fun Context.profileAvatarBitmap(): Bitmap? {
+    val file = profileAvatarFile()
+    if (!file.exists() || file.length() == 0L) return null
+    return try {
+        BitmapFactory.decodeFile(file.absolutePath)
+    } catch (e: Exception) {
+        null
+    }
+}
+
+/** Base64 (NO_WRAP) of the cached profile photo, or null when none is stored. */
+fun Context.profileAvatarBase64(): String? {
+    val file = profileAvatarFile()
+    if (!file.exists() || file.length() == 0L) return null
+    return try {
+        Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
+    } catch (e: Exception) {
+        null
+    }
+}
+
+/** Writes JPEG bytes as the cached profile photo. Returns true on success. */
+fun Context.saveProfileAvatar(jpeg: ByteArray): Boolean {
+    return try {
+        profileAvatarFile().writeBytes(jpeg)
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
+/**
+ * Prepares a picked image as the profile photo: decodes it, center-crops it
+ * to a square, scales it to 512×512 and JPEG-encodes it (quality 85).
+ * Returns the JPEG bytes, or null when the image cannot be read.
+ */
+fun Context.encodeProfileAvatar(source: Uri): ByteArray? {
+    return try {
+        val original = contentResolver.openInputStream(source)?.use { input ->
+            BitmapFactory.decodeStream(input)
+        } ?: return null
+        val side = minOf(original.width, original.height)
+        val cropped = Bitmap.createBitmap(
+            original,
+            (original.width - side) / 2,
+            (original.height - side) / 2,
+            side,
+            side
+        )
+        val scaled = Bitmap.createScaledBitmap(cropped, 512, 512, true)
+        val out = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+        out.toByteArray()
+    } catch (e: Exception) {
+        null
+    }
+}
+
+/** First letter shown in an initial-letter avatar (name, else username). */
+fun avatarInitial(): String {
+    val initial = Session.displayName()?.trim()?.firstOrNull()
+        ?: Session.username()?.trim()?.firstOrNull()
+        ?: 'S'
+    return initial.uppercaseChar().toString()
+}
+
+/**
+ * Binds the three-layer avatar used by the top bar, the Settings account
+ * card and the profile header: the cached photo when one exists, otherwise
+ * the user's initial letter, otherwise (guest) the person icon. Exactly one
+ * of the three views is left visible. The photo view must be a circle-clipped
+ * ImageView (bg_avatar_circle background + clipToOutline).
+ */
+fun Context.bindAvatarViews(photo: ImageView, initial: TextView, guest: ImageView) {
+    val bitmap = if (Session.isLoggedIn()) profileAvatarBitmap() else null
+    when {
+        bitmap != null -> {
+            photo.setImageBitmap(bitmap)
+            photo.visibility = View.VISIBLE
+            initial.visibility = View.GONE
+            guest.visibility = View.GONE
+        }
+        Session.isLoggedIn() -> {
+            initial.text = avatarInitial()
+            photo.visibility = View.GONE
+            initial.visibility = View.VISIBLE
+            guest.visibility = View.GONE
+        }
+        else -> {
+            photo.visibility = View.GONE
+            initial.visibility = View.GONE
+            guest.visibility = View.VISIBLE
+        }
+    }
+}
+
+/**
+ * Fetches the server profile in the background and caches it locally: name /
+ * username / member-since go into Session, and the server avatar replaces
+ * the cached photo when it differs. All failures are silent (the app stays
+ * fully offline-first). [onDone] runs on the callback (background) thread.
+ */
+fun Context.fetchAndCacheProfile(onDone: () -> Unit = {}) {
+    val token = Session.token()
+    if (token.isNullOrEmpty()) {
+        onDone()
+        return
+    }
+    ApiClient.getProfile(token) { ok, json, _ ->
+        if (ok && json != null) {
+            Session.saveProfile(
+                json.optString("name", ""),
+                json.optString("username", ""),
+                json.optString("created_at", "")
+            )
+            val serverAvatar = if (json.isNull("avatar")) {
+                null
+            } else {
+                json.optString("avatar", "").takeIf { it.isNotEmpty() }
+            }
+            if (serverAvatar != null && serverAvatar != profileAvatarBase64()) {
+                try {
+                    val bytes = Base64.decode(serverAvatar, Base64.DEFAULT)
+                    saveProfileAvatar(bytes)
+                } catch (e: Exception) {
+                    // Undecodable avatar: keep the local copy.
+                }
+            }
+        }
+        onDone()
     }
 }

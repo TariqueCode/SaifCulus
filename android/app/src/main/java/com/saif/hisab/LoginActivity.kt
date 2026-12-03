@@ -1,7 +1,7 @@
 package com.saif.hisab
 
+import android.animation.ObjectAnimator
 import android.content.Intent
-import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -33,9 +33,17 @@ class LoginActivity : BaseActivity() {
 
         setContentView(R.layout.activity_login)
 
-        // Animated logo.
+        // Pulsing brand logo (gentle scale in/out, like the old animated
+        // vector's pulse).
         val ivLogo: ImageView = findViewById(R.id.ivLogo)
-        (ivLogo.drawable as? Animatable)?.start()
+        for (property in listOf(View.SCALE_X, View.SCALE_Y)) {
+            ObjectAnimator.ofFloat(ivLogo, property, 1f, 1.045f).apply {
+                duration = 950
+                repeatMode = ObjectAnimator.REVERSE
+                repeatCount = ObjectAnimator.INFINITE
+                start()
+            }
+        }
 
         // Language switcher (বাংলা / English).
         val toggleLanguage: MaterialButtonToggleGroup = findViewById(R.id.toggleLanguage)
@@ -87,6 +95,9 @@ class LoginActivity : BaseActivity() {
                     val name = json.optString("name", username)
                     if (token.isNotEmpty()) {
                         Session.save(token, name, username)
+                        // Cache the server profile (member-since + avatar)
+                        // in the background; failures are silent.
+                        fetchAndCacheProfile()
                         toast(getString(R.string.welcome_user, name))
                         // MainActivity syncs on start: any guest data on this
                         // device uploads and merges into the account by uuid.

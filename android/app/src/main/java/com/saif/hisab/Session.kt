@@ -12,6 +12,7 @@ object Session {
     private const val KEY_TOKEN = "token"
     private const val KEY_NAME = "name"
     private const val KEY_USERNAME = "username"
+    private const val KEY_CREATED_AT = "created_at"
     private const val KEY_GUEST_ENTERED = "guest_entered"
     private const val KEY_LAST_SYNC = "last_sync"
     private const val KEY_LANGUAGE = "language"
@@ -67,6 +68,23 @@ object Session {
 
     fun username(): String? = prefs.getString(KEY_USERNAME, null)
 
+    /** Account creation timestamp ("YYYY-MM-DD HH:MM:SS") from the server
+     *  profile; null until the first successful profile fetch. */
+    fun memberSince(): String? = prefs.getString(KEY_CREATED_AT, null)
+
+    /**
+     * Caches the server profile (profile.php) into the session: display name
+     * and username are refreshed from the server copy, and the member-since
+     * timestamp is remembered for the profile screen.
+     */
+    fun saveProfile(name: String?, username: String?, createdAt: String?) {
+        val edit = prefs.edit()
+        if (!name.isNullOrEmpty()) edit.putString(KEY_NAME, name)
+        if (!username.isNullOrEmpty()) edit.putString(KEY_USERNAME, username)
+        if (!createdAt.isNullOrEmpty()) edit.putString(KEY_CREATED_AT, createdAt)
+        edit.apply()
+    }
+
     fun isLoggedIn(): Boolean = !token().isNullOrEmpty()
 
     /**
@@ -79,6 +97,7 @@ object Session {
             .remove(KEY_TOKEN)
             .remove(KEY_NAME)
             .remove(KEY_USERNAME)
+            .remove(KEY_CREATED_AT)
             .remove(KEY_LAST_SYNC)
             .remove(KEY_GUEST_ENTERED)
             .apply()

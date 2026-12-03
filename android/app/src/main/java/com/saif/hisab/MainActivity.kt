@@ -51,10 +51,11 @@ import java.time.YearMonth
 class MainActivity : BaseActivity() {
 
     // Top bar (custom content inside the MaterialToolbar): sync button and
-    // the profile avatar that jumps to the Settings tab.
+    // the profile avatar that opens the profile screen.
     private lateinit var btnSyncTop: View
     private lateinit var tvAvatarInitial: TextView
     private lateinit var ivAvatarGuest: ImageView
+    private lateinit var ivAvatarPhoto: ImageView
     private lateinit var navBar: LiquidBottomBar
 
     // Tab containers
@@ -90,6 +91,9 @@ class MainActivity : BaseActivity() {
     // Settings tab
     private lateinit var tvSettingsName: TextView
     private lateinit var tvSettingsSync: TextView
+    private lateinit var tvSettingsAvatarInitial: TextView
+    private lateinit var ivSettingsAvatarGuest: ImageView
+    private lateinit var ivSettingsAvatarPhoto: ImageView
     private lateinit var btnSettingsAccount: MaterialButton
     private lateinit var tvThemeName: TextView
     private lateinit var layoutSwatches: LinearLayout
@@ -118,13 +122,14 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Top bar: sync icon button + profile avatar (→ Settings tab).
+        // Top bar: sync icon button + profile avatar (→ profile screen).
         btnSyncTop = findViewById(R.id.btnSyncTop)
         tvAvatarInitial = findViewById(R.id.tvAvatarInitial)
         ivAvatarGuest = findViewById(R.id.ivAvatarGuest)
+        ivAvatarPhoto = findViewById(R.id.ivAvatarPhoto)
         btnSyncTop.setOnClickListener { manualSync(showToast = true) }
         findViewById<View>(R.id.layoutAvatar).setOnClickListener {
-            showTab(TAB_SETTINGS)
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
         navBar = findViewById(R.id.navBar)
@@ -160,7 +165,13 @@ class MainActivity : BaseActivity() {
         // Settings
         tvSettingsName = findViewById(R.id.tvSettingsName)
         tvSettingsSync = findViewById(R.id.tvSettingsSync)
+        tvSettingsAvatarInitial = findViewById(R.id.tvSettingsAvatarInitial)
+        ivSettingsAvatarGuest = findViewById(R.id.ivSettingsAvatarGuest)
+        ivSettingsAvatarPhoto = findViewById(R.id.ivSettingsAvatarPhoto)
         btnSettingsAccount = findViewById(R.id.btnSettingsAccount)
+        findViewById<View>(R.id.cardSettingsAccount).setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
         tvThemeName = findViewById(R.id.tvThemeName)
         layoutSwatches = findViewById(R.id.layoutSwatches)
         tvSettingsBudget = findViewById(R.id.tvSettingsBudget)
@@ -691,20 +702,13 @@ class MainActivity : BaseActivity() {
             btnSettingsAccount.text = getString(R.string.btn_login)
             btnSettingsAccount.setIconResource(R.drawable.ic_login)
         }
-        // Top bar state: sync is a signed-in-only action; the avatar shows
-        // the user's initial, or a person icon for guests.
+        // Top bar state: sync is a signed-in-only action. Both avatars (top
+        // bar + Settings account card) show the profile photo when one is
+        // cached, else the initial letter, else the guest icon — one shared
+        // helper binds all three layers.
         btnSyncTop.visibility = if (Session.isLoggedIn()) View.VISIBLE else View.GONE
-        if (Session.isLoggedIn()) {
-            val initial = Session.displayName()?.trim()?.firstOrNull()
-                ?: Session.username()?.trim()?.firstOrNull()
-                ?: 'S'
-            tvAvatarInitial.text = initial.uppercaseChar().toString()
-            tvAvatarInitial.visibility = View.VISIBLE
-            ivAvatarGuest.visibility = View.GONE
-        } else {
-            tvAvatarInitial.visibility = View.GONE
-            ivAvatarGuest.visibility = View.VISIBLE
-        }
+        bindAvatarViews(ivAvatarPhoto, tvAvatarInitial, ivAvatarGuest)
+        bindAvatarViews(ivSettingsAvatarPhoto, tvSettingsAvatarInitial, ivSettingsAvatarGuest)
         refreshSyncStatus()
     }
 
@@ -758,6 +762,8 @@ class MainActivity : BaseActivity() {
 
     private fun logout() {
         Session.clear()
+        // The cached profile photo belongs to the account that just left.
+        profileAvatarFile().delete()
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
