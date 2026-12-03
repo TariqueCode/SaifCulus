@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tile behind the logo mark in the top bar: a rounded square filled with
+     the theme's surface color, so the primary-colored logo badge stays
+     distinct from the primary-colored bar in every theme and mode. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="10dp" />
+    <solid android:color="?attr/colorSurface" />
+</shape>
