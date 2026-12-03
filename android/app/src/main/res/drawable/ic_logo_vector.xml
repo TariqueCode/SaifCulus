@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Rounded-square badge -->
+    <path
+        android:fillColor="#0B6E4F"
+        android:pathData="M10,4h28c3.31,0 6,2.69 6,6v28c0,3.31 -2.69,6 -6,6H10c-3.31,0 -6,-2.69 -6,-6V10c0,-3.31 2.69,-6 6,-6z" />
+    <!-- Bars group: gently pulses (scale anchored at the baseline) via avd_logo -->
+    <group
+        android:name="bars"
+        android:pivotX="24"
+        android:pivotY="38">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M13.5,27h4.6v11h-4.6zM21.7,21h4.6v17h-4.6zM29.9,15h4.6v23h-4.6z" />
+    </group>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11.5,39.5h25v2.4h-25z" />
+</vector>
