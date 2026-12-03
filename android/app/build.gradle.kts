@@ -12,11 +12,30 @@ android {
         applicationId = "com.saif.hisab"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "3.2.2"
+        versionCode = 8
+        versionName = "3.2.3"
+    }
+
+    // Owner signing: CI supplies the Tarique keystore via env vars
+    // (KEYSTORE_PATH / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD, backed
+    // by GitHub Secrets). Without them, builds keep the default debug
+    // signature so nothing breaks outside CI.
+    signingConfigs {
+        val ksPath = System.getenv("KEYSTORE_PATH")
+        if (!ksPath.isNullOrBlank()) {
+            create("owner") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("owner")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
