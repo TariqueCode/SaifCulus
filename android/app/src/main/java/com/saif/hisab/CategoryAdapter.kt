@@ -35,7 +35,7 @@ class CategoryAdapter : RecyclerView.Adapter<CategoryAdapter.ViewHolder>() {
         private val tvTotal: TextView = itemView.findViewById(R.id.tvCatTotal)
 
         fun bind(item: CategorySummary) {
-            tvName.text = item.category
+            tvName.text = itemView.context.localizedCategoryName(item.category)
             val isIncome = item.type == "income"
             val colorRes = if (isIncome) R.color.income else R.color.expense
             ivCatIcon.setColorFilter(ContextCompat.getColor(itemView.context, colorRes))

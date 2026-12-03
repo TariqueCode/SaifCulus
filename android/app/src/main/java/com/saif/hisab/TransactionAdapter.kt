@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.saif.hisab.data.TransactionEntity
 
 class TransactionAdapter(
+    private val onClick: (TransactionEntity) -> Unit,
     private val onLongPress: (TransactionEntity) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -57,7 +58,7 @@ class TransactionAdapter(
         private val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
 
         fun bind(txn: TransactionEntity) {
-            tvCategory.text = txn.category
+            tvCategory.text = itemView.context.localizedCategoryName(txn.category)
             if (txn.note.isNullOrEmpty()) {
                 tvNote.visibility = View.GONE
             } else {
@@ -72,6 +73,7 @@ class TransactionAdapter(
             ivTypeIcon.setColorFilter(ContextCompat.getColor(itemView.context, colorRes))
             tvAmount.text = (if (isIncome) "+ " else "- ") + txn.amount.formatMoney()
             tvAmount.setTextColor(ContextCompat.getColor(itemView.context, colorRes))
+            itemView.setOnClickListener { onClick(txn) }
             itemView.setOnLongClickListener {
                 onLongPress(txn)
                 true

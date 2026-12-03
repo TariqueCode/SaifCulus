@@ -15,9 +15,18 @@ object Session {
     private const val KEY_GUEST_ENTERED = "guest_entered"
     private const val KEY_LAST_SYNC = "last_sync"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_LANGUAGE_CHOSEN = "language_chosen"
+    private const val KEY_LANGUAGE_DETECTED = "language_detected"
+    private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_BUDGET = "monthly_budget"
 
     const val LANG_BN = "bn"
     const val LANG_EN = "en"
+
+    /** Theme choices: follow the device (default), always light, always dark. */
+    const val THEME_SYSTEM = 0
+    const val THEME_LIGHT = 1
+    const val THEME_DARK = 2
 
     private lateinit var prefs: SharedPreferences
 
@@ -76,12 +85,49 @@ object Session {
 
     // ---------- Language ----------
 
-    /** App language ("bn" or "en"). Defaults to Bengali, the app's original language. */
-    fun language(): String = prefs.getString(KEY_LANGUAGE, LANG_BN) ?: LANG_BN
+    /** App language ("bn" or "en"). English until first-run detection runs. */
+    fun language(): String = prefs.getString(KEY_LANGUAGE, LANG_EN) ?: LANG_EN
 
+    /** True once the user has picked a language in the app themselves. */
+    fun hasChosenLanguage(): Boolean = prefs.getBoolean(KEY_LANGUAGE_CHOSEN, false)
+
+    /** True once first-run region detection has produced a language. */
+    fun hasDetectedLanguage(): Boolean = prefs.getBoolean(KEY_LANGUAGE_DETECTED, false)
+
+    /** Stores the user's explicit language choice. */
     fun setLanguage(lang: String) {
-        prefs.edit().putString(KEY_LANGUAGE, lang).apply()
+        prefs.edit()
+            .putString(KEY_LANGUAGE, lang)
+            .putBoolean(KEY_LANGUAGE_CHOSEN, true)
+            .putBoolean(KEY_LANGUAGE_DETECTED, true)
+            .apply()
+    }
+
+    /** Stores the first-run detected language (not a user choice). */
+    fun setDetectedLanguage(lang: String) {
+        prefs.edit()
+            .putString(KEY_LANGUAGE, lang)
+            .putBoolean(KEY_LANGUAGE_DETECTED, true)
+            .apply()
     }
 
     fun isBengali(): Boolean = language() == LANG_BN
+
+    // ---------- Theme ----------
+
+    /** One of THEME_SYSTEM / THEME_LIGHT / THEME_DARK. Default: follow device. */
+    fun themeMode(): Int = prefs.getInt(KEY_THEME_MODE, THEME_SYSTEM)
+
+    fun setThemeMode(mode: Int) {
+        prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
+    }
+
+    // ---------- Monthly budget ----------
+
+    /** Monthly expense budget in taka; 0 means "not set". */
+    fun budget(): Double = prefs.getFloat(KEY_BUDGET, 0f).toDouble()
+
+    fun setBudget(amount: Double) {
+        prefs.edit().putFloat(KEY_BUDGET, amount.toFloat()).apply()
+    }
 }

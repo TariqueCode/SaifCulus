@@ -50,6 +50,27 @@ class LoginActivity : BaseActivity() {
             }
         }
 
+        // Theme switcher (Device / Light / Dark).
+        val toggleTheme: MaterialButtonToggleGroup = findViewById(R.id.toggleTheme)
+        toggleTheme.check(
+            when (Session.themeMode()) {
+                Session.THEME_LIGHT -> R.id.btnThemeLight
+                Session.THEME_DARK -> R.id.btnThemeDark
+                else -> R.id.btnThemeSystem
+            }
+        )
+        toggleTheme.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                switchThemeMode(
+                    when (checkedId) {
+                        R.id.btnThemeLight -> Session.THEME_LIGHT
+                        R.id.btnThemeDark -> Session.THEME_DARK
+                        else -> Session.THEME_SYSTEM
+                    }
+                )
+            }
+        }
+
         etUsername = findViewById(R.id.etUsername)
         etPassword = findViewById(R.id.etPassword)
         btnLogin = findViewById(R.id.btnLogin)

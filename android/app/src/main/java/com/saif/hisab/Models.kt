@@ -12,6 +12,13 @@ data class CategorySummary(
 
 fun CategoryTotalRow.toSummary(): CategorySummary = CategorySummary(category, type, total)
 
+/** One month of the dashboard's last-6-months income vs expense chart. */
+data class MonthBar(
+    val label: String,
+    val income: Double,
+    val expense: Double
+)
+
 /** Items shown in the dashboard transaction list: date headers + entries. */
 sealed class ListItem {
     data class Header(val date: String) : ListItem()
