@@ -5,25 +5,26 @@
          with light content (toolbar, balance card, filled buttons, toggle
          pills), so every dark primary below is a deep, rich, saturated tone
          and on_primary is white — in all 7 themes. -->
-    <color name="primary">#1E8A5F</color>
-    <color name="primary_dark">#0A3D2A</color>
+    <color name="primary">#1E8FE6</color>
+    <color name="primary_dark">#071633</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#14402E</color>
-    <color name="on_primary_container">#A9DCC2</color>
-    <color name="secondary">#8FB8A4</color>
-    <color name="on_secondary">#0B2E20</color>
-    <color name="secondary_container">#22392E</color>
-    <color name="on_secondary_container">#C4E2D2</color>
-    <color name="gold">#E3C565</color>
+    <color name="primary_container">#0B2A5B</color>
+    <color name="on_primary_container">#B9DCFC</color>
+    <color name="secondary">#6FE83F</color>
+    <color name="on_secondary">#123000</color>
+    <color name="secondary_container">#1D3812</color>
+    <color name="on_secondary_container">#C6F5AE</color>
+    <color name="gold">#F4C83D</color>
 
-    <!-- Surfaces / text (dark) -->
-    <color name="background">#0F1512</color>
-    <color name="surface">#171E1A</color>
-    <color name="surface_variant">#232B26</color>
-    <color name="text_primary">#E6ECE8</color>
-    <color name="text_secondary">#ACB9B0</color>
-    <color name="outline">#3A453E</color>
-    <color name="header_bg">#1E2A23</color>
+    <!-- Surfaces / text (dark) — deep-navy family echoing the splash
+         gradient (#071633 → #0B2A5B), never green-washed or pastel. -->
+    <color name="background">#060B16</color>
+    <color name="surface">#0C1524</color>
+    <color name="surface_variant">#16233A</color>
+    <color name="text_primary">#E8F0F8</color>
+    <color name="text_secondary">#A7B8CC</color>
+    <color name="outline">#2C3E57</color>
+    <color name="header_bg">#12233D</color>
 
     <!-- Semantic (dark) -->
     <color name="income">#7BC47F</color>
