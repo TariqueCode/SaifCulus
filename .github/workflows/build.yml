@@ -33,7 +33,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Decode signing keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ github.workspace }}/keystore.jks"
+        run: |
+          printf '%s%s' "${{ secrets.KEYSTORE_B64_1 }}" "${{ secrets.KEYSTORE_B64_2 }}" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/keystore.jks" || true
+          if echo "848957026f241d9be2f6e68c301e33f09f078d155e34e850a1c454d3ac2703f0  ${{ github.workspace }}/keystore.jks" | sha256sum -c - > /dev/null 2>&1; then
+            echo "OWNER SIGNING ACTIVE: keystore checksum verified"
+          else
+            echo "::warning::Keystore secret invalid - falling back to debug signature"
+            rm -f "${{ github.workspace }}/keystore.jks"
+            echo "KEYSTORE_PATH=" >> "$GITHUB_ENV"
+          fi
 
       - name: Build debug APK
         working-directory: android
