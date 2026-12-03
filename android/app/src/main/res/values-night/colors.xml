@@ -4,16 +4,18 @@
          primary + dark on-primary), this app pairs colorPrimary BACKGROUNDS
          with light content (toolbar, balance card, filled buttons, toggle
          pills), so every dark primary below is a deep, rich, saturated tone
-         and on_primary is white — in all 7 themes. -->
-    <color name="primary">#1E8FE6</color>
+         and on_primary is white — in all 7 themes. The two exceptions are
+         the bright accents that cannot carry white text: the brand's lime
+         secondary and the Yellow theme's gold primary take dark text. -->
+    <color name="primary">#1086D5</color>
     <color name="primary_dark">#071633</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_container">#0B2A5B</color>
-    <color name="on_primary_container">#B9DCFC</color>
-    <color name="secondary">#6FE83F</color>
+    <color name="on_primary_container">#B8DFFA</color>
+    <color name="secondary">#6FE34A</color>
     <color name="on_secondary">#123000</color>
-    <color name="secondary_container">#1D3812</color>
-    <color name="on_secondary_container">#C6F5AE</color>
+    <color name="secondary_container">#254912</color>
+    <color name="on_secondary_container">#CFF7BA</color>
     <color name="gold">#F4C83D</color>
 
     <!-- Surfaces / text (dark) — deep-navy family echoing the splash
@@ -35,73 +37,90 @@
 
     <color name="ic_launcher_background">#050B18</color>
 
-    <!-- ===== Color themes (dark schemes) ===== -->
+    <!-- ===== Color themes (dark schemes) =====
+         v3.2.4: the same single tonal ladder as the light schemes:
+           primary              rich and saturated (never pale/washed)
+           on_primary           white (Yellow primary / brand lime
+                                secondary: dark text — see note above)
+           primary_container    deep shade of the hue (~L19; brand uses
+                                the logo's splash navy #0B2A5B)
+           on_primary_container bright pastel of the hue (~L85)
+           secondary            rich partner hue, white content
+           secondary_container  deep shade (~L18)
+           on_secondary_container bright pastel (~L85)
+           status               deepest shade of the primary hue (~L11)
+         Every container pair measures >= 8:1 WCAG contrast; on-primary /
+         on-secondary pairs measure >= 3.8:1 against their vivid fills
+         (large-surface pairing, per this app's standing dark rule) and
+         >= 4.1:1 in all but the brand-azure / green cases. -->
 
     <!-- Red -->
-    <color name="red_primary">#DB3B3B</color>
+    <color name="red_primary">#DA3A2F</color>
     <color name="red_on_primary">#FFFFFF</color>
-    <color name="red_primary_container">#7E2A20</color>
-    <color name="red_on_primary_container">#FFDAD3</color>
-    <color name="red_secondary">#D8A49C</color>
-    <color name="red_on_secondary">#3A1B16</color>
-    <color name="red_secondary_container">#55332D</color>
-    <color name="red_on_secondary_container">#F5D5CF</color>
-    <color name="red_status">#5F1410</color>
+    <color name="red_primary_container">#4A1B17</color>
+    <color name="red_on_primary_container">#F4C2BE</color>
+    <color name="red_secondary">#B1562F</color>
+    <color name="red_on_secondary">#FFFFFF</color>
+    <color name="red_secondary_container">#432519</color>
+    <color name="red_on_secondary_container">#F2CFC0</color>
+    <color name="red_status">#320906</color>
 
     <!-- Teal (the COLOR_BLUE slot; recolored from blue in 3.2.3 — see the
          note in values/colors.xml. Rich and saturated like every dark
-         scheme here, never pastel.) -->
-    <color name="blue_primary">#0FA3A0</color>
+         scheme here, never pastel; the 3.2.3 primary #0FA3A0 was deepened
+         two lightness steps at the same hue/saturation in 3.2.4 so white
+         content reaches 4.1:1 instead of 3.1:1.) -->
+    <color name="blue_primary">#0C8B89</color>
     <color name="blue_on_primary">#FFFFFF</color>
     <color name="blue_primary_container">#06484A</color>
-    <color name="blue_on_primary_container">#ADEBE7</color>
-    <color name="blue_secondary">#9CC9C6</color>
-    <color name="blue_on_secondary">#0B3231</color>
-    <color name="blue_secondary_container">#274E4D</color>
-    <color name="blue_on_secondary_container">#C4E6E3</color>
-    <color name="blue_status">#04383A</color>
+    <color name="blue_on_primary_container">#B9F9F8</color>
+    <color name="blue_secondary">#2B8881</color>
+    <color name="blue_on_secondary">#FFFFFF</color>
+    <color name="blue_secondary_container">#1C403E</color>
+    <color name="blue_on_secondary_container">#C2F0ED</color>
+    <color name="blue_status">#023635</color>
 
-    <!-- Green -->
-    <color name="green_primary">#2E9E4F</color>
+    <!-- Green (hue ~140 — distinct from the brand lime and from Teal) -->
+    <color name="green_primary">#239549</color>
     <color name="green_on_primary">#FFFFFF</color>
-    <color name="green_primary_container">#1E5128</color>
-    <color name="green_on_primary_container">#B7F0BC</color>
-    <color name="green_secondary">#A5C8A2</color>
-    <color name="green_on_secondary">#1C3319</color>
-    <color name="green_secondary_container">#2E4A2C</color>
-    <color name="green_on_secondary_container">#C2E8BC</color>
-    <color name="green_status">#0B3D17</color>
+    <color name="green_primary_container">#1B4629</color>
+    <color name="green_on_primary_container">#C1F0D1</color>
+    <color name="green_secondary">#34896D</color>
+    <color name="green_on_secondary">#FFFFFF</color>
+    <color name="green_secondary_container">#1C4034</color>
+    <color name="green_on_secondary_container">#C4EDE0</color>
+    <color name="green_status">#083016</color>
 
     <!-- Yellow (amber / gold) -->
-    <color name="yellow_primary">#EAC25C</color>
-    <color name="yellow_on_primary">#3F2E00</color>
-    <color name="yellow_primary_container">#584400</color>
-    <color name="yellow_on_primary_container">#FFE08A</color>
-    <color name="yellow_secondary">#CFC09A</color>
-    <color name="yellow_on_secondary">#37300F</color>
-    <color name="yellow_secondary_container">#4F4526</color>
-    <color name="yellow_on_secondary_container">#EFE3C0</color>
-    <color name="yellow_status">#3F2E00</color>
+    <color name="yellow_primary">#F4C325</color>
+    <color name="yellow_on_primary">#2A1E00</color>
+    <color name="yellow_primary_container">#53430E</color>
+    <color name="yellow_on_primary_container">#FBEBB6</color>
+    <color name="yellow_secondary">#916A27</color>
+    <color name="yellow_on_secondary">#FFFFFF</color>
+    <color name="yellow_secondary_container">#433419</color>
+    <color name="yellow_on_secondary_container">#F2DFC0</color>
+    <color name="yellow_status">#372A01</color>
 
     <!-- Pink -->
-    <color name="pink_primary">#E5508F</color>
+    <color name="pink_primary">#DE216D</color>
     <color name="pink_on_primary">#FFFFFF</color>
-    <color name="pink_primary_container">#7D2949</color>
-    <color name="pink_on_primary_container">#FFD9E2</color>
-    <color name="pink_secondary">#E3B7C5</color>
-    <color name="pink_on_secondary">#41222E</color>
-    <color name="pink_secondary_container">#5B3542</color>
-    <color name="pink_on_secondary_container">#F9DEE6</color>
-    <color name="pink_status">#5E1133</color>
+    <color name="pink_primary_container">#4C152B</color>
+    <color name="pink_on_primary_container">#F5BCD3</color>
+    <color name="pink_secondary">#A550A5</color>
+    <color name="pink_on_secondary">#FFFFFF</color>
+    <color name="pink_secondary_container">#401C40</color>
+    <color name="pink_on_secondary_container">#E9C8E9</color>
+    <color name="pink_status">#330517</color>
 
     <!-- Purple -->
-    <color name="purple_primary">#7E5BD8</color>
+    <color name="purple_primary">#6A3AD9</color>
     <color name="purple_on_primary">#FFFFFF</color>
-    <color name="purple_primary_container">#4F378B</color>
-    <color name="purple_on_primary_container">#EADDFF</color>
-    <color name="purple_secondary">#CCC2DC</color>
-    <color name="purple_on_secondary">#332D41</color>
-    <color name="purple_secondary_container">#4A4458</color>
-    <color name="purple_on_secondary_container">#E8DEF8</color>
-    <color name="purple_status">#381E72</color>
+    <color name="purple_primary_container">#271849</color>
+    <color name="purple_on_primary_container">#CEBFF3</color>
+    <color name="purple_secondary">#994DB2</color>
+    <color name="purple_on_secondary">#FFFFFF</color>
+    <color name="purple_secondary_container">#371C40</color>
+    <color name="purple_on_secondary_container">#E2C6EB</color>
+    <color name="purple_status">#140731</color>
 </resources>
