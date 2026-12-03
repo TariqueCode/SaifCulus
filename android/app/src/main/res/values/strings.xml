@@ -61,6 +61,36 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="account_label">Account</string>
+    <string name="stats_title">Statistics</string>
+    <string name="export_label">Export statement</string>
+    <string name="logout_message">Log out of your account? Your records stay on this device, and cloud sync will pause until you log in again.</string>
+    <string name="cd_selected">Selected</string>
+
+    <!-- Mode (light / dark — separate from the color theme) -->
+    <string name="mode_label">Mode</string>
+    <string name="mode_device">Device</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+
+    <!-- Color themes -->
+    <string name="theme_color_label">Theme color</string>
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_red">Red</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_yellow">Yellow</string>
+    <string name="theme_pink">Pink</string>
+    <string name="theme_purple">Purple</string>
+
     <!-- Add / edit transaction -->
     <string name="add_title">New transaction</string>
     <string name="edit_title">Edit transaction</string>

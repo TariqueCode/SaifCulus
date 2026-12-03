@@ -25,6 +25,7 @@
         <item name="colorError">@color/error</item>
         <item name="colorOnError">@color/on_error</item>
         <item name="colorOutline">@color/outline</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SaifCulus.AlertDialog</item>
         <item name="android:statusBarColor">@color/primary_dark</item>
         <item name="android:navigationBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -48,6 +49,142 @@
 
     <!-- Bengali variant: same palette, but all text uses the Purno font family. -->
     <style name="Theme.SaifCulus.Bn" parent="Theme.SaifCulus">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- ===== Dialogs =====
+         Every dialog is built with MaterialAlertDialogBuilder, which picks
+         up this overlay from the app theme: a 24dp-rounded background filled
+         with the theme's surface color; title, body and button colors come
+         from the Material overlay and follow the active color theme and the
+         light/dark mode — no default gray platform dialogs anywhere. -->
+    <style name="ThemeOverlay.SaifCulus.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialDialogBackground">@drawable/bg_dialog</item>
+    </style>
+
+    <!-- ===== Color themes =====
+         Each overrides only the Material color attributes; the dark scheme
+         of every color comes from the values-night color resources of the
+         same names, so one style serves both modes. The .Bn variants add
+         the Purno font items on top. -->
+
+    <!-- Red -->
+    <style name="Theme.SaifCulus.Red" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/red_primary</item>
+        <item name="colorOnPrimary">@color/red_on_primary</item>
+        <item name="colorPrimaryContainer">@color/red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/red_on_primary_container</item>
+        <item name="colorSecondary">@color/red_secondary</item>
+        <item name="colorOnSecondary">@color/red_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/red_on_secondary_container</item>
+        <item name="colorTertiary">@color/red_secondary</item>
+        <item name="android:statusBarColor">@color/red_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Red.Bn" parent="Theme.SaifCulus.Red">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- Blue -->
+    <style name="Theme.SaifCulus.Blue" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/blue_on_primary_container</item>
+        <item name="colorSecondary">@color/blue_secondary</item>
+        <item name="colorOnSecondary">@color/blue_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/blue_on_secondary_container</item>
+        <item name="colorTertiary">@color/blue_secondary</item>
+        <item name="android:statusBarColor">@color/blue_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Blue.Bn" parent="Theme.SaifCulus.Blue">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- Green -->
+    <style name="Theme.SaifCulus.Green" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorOnPrimary">@color/green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/green_on_primary_container</item>
+        <item name="colorSecondary">@color/green_secondary</item>
+        <item name="colorOnSecondary">@color/green_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/green_on_secondary_container</item>
+        <item name="colorTertiary">@color/green_secondary</item>
+        <item name="android:statusBarColor">@color/green_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Green.Bn" parent="Theme.SaifCulus.Green">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- Yellow -->
+    <style name="Theme.SaifCulus.Yellow" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/yellow_primary</item>
+        <item name="colorOnPrimary">@color/yellow_on_primary</item>
+        <item name="colorPrimaryContainer">@color/yellow_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/yellow_on_primary_container</item>
+        <item name="colorSecondary">@color/yellow_secondary</item>
+        <item name="colorOnSecondary">@color/yellow_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/yellow_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/yellow_on_secondary_container</item>
+        <item name="colorTertiary">@color/yellow_secondary</item>
+        <item name="android:statusBarColor">@color/yellow_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Yellow.Bn" parent="Theme.SaifCulus.Yellow">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- Pink -->
+    <style name="Theme.SaifCulus.Pink" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/pink_primary</item>
+        <item name="colorOnPrimary">@color/pink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pink_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/pink_on_primary_container</item>
+        <item name="colorSecondary">@color/pink_secondary</item>
+        <item name="colorOnSecondary">@color/pink_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/pink_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/pink_on_secondary_container</item>
+        <item name="colorTertiary">@color/pink_secondary</item>
+        <item name="android:statusBarColor">@color/pink_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Pink.Bn" parent="Theme.SaifCulus.Pink">
+        <item name="android:fontFamily">@font/purno_family</item>
+        <item name="fontFamily">@font/purno_family</item>
+        <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
+    </style>
+
+    <!-- Purple -->
+    <style name="Theme.SaifCulus.Purple" parent="Theme.SaifCulus">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorOnPrimary">@color/purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/purple_on_primary_container</item>
+        <item name="colorSecondary">@color/purple_secondary</item>
+        <item name="colorOnSecondary">@color/purple_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/purple_on_secondary_container</item>
+        <item name="colorTertiary">@color/purple_secondary</item>
+        <item name="android:statusBarColor">@color/purple_status</item>
+    </style>
+
+    <style name="Theme.SaifCulus.Purple.Bn" parent="Theme.SaifCulus.Purple">
         <item name="android:fontFamily">@font/purno_family</item>
         <item name="fontFamily">@font/purno_family</item>
         <item name="android:textViewStyle">@style/TextViewStyle.SaifCulus.Bn</item>
