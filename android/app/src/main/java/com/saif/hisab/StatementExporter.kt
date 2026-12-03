@@ -90,27 +90,27 @@ object StatementExporter {
         val typefaceBold = loadTypeface(context, bold = true)
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_GREEN; textSize = 20f; typeface = typefaceBold
+            color = PRINT_GREEN; textSize = 20f; setTypeface(typefaceBold)
         }
         val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_GRAY; textSize = 12f; typeface = typeface
+            color = PRINT_GRAY; textSize = 12f; setTypeface(typeface)
         }
         val sectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_DARK; textSize = 12.5f; typeface = typefaceBold
+            color = PRINT_DARK; textSize = 12.5f; setTypeface(typefaceBold)
         }
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_DARK; textSize = 10.5f; typeface = typeface
+            color = PRINT_DARK; textSize = 10.5f; setTypeface(typeface)
         }
         val bodyBold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_DARK; textSize = 10.5f; typeface = typefaceBold
+            color = PRINT_DARK; textSize = 10.5f; setTypeface(typefaceBold)
         }
         val headerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_WHITE; textSize = 10.5f; typeface = typefaceBold
+            color = PRINT_WHITE; textSize = 10.5f; setTypeface(typefaceBold)
         }
         val headerFill = Paint().apply { color = PRINT_GREEN; style = Paint.Style.FILL }
         val altFill = Paint().apply { color = PRINT_ROW_ALT; style = Paint.Style.FILL }
         val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PRINT_GRAY; textSize = 9f; typeface = typeface
+            color = PRINT_GRAY; textSize = 9f; setTypeface(typeface)
             textAlign = Paint.Align.CENTER
         }
 
