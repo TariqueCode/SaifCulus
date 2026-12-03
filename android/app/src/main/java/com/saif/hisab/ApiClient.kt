@@ -1,0 +1,108 @@
+package com.saif.hisab
+
+import android.content.Context
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/** Callback for API calls: (success, parsed JSON, error message). Runs on a background thread. */
+typealias ApiCallback = (ok: Boolean, json: JSONObject?, error: String?) -> Unit
+
+/**
+ * Thin client for the SaifCulus backend. Only auth (register/login) and the
+ * offline-first sync endpoint live here — all other data flows through Room.
+ */
+object ApiClient {
+    const val API_BASE = "https://hisab.fuelfreepowerplant.com/api/"
+
+    private lateinit var appContext: Context
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    private fun str(resId: Int): String =
+        if (::appContext.isInitialized) appContext.getString(resId) else ""
+
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .build()
+
+    private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+
+    // ---------- public API ----------
+
+    fun register(name: String, username: String, password: String, cb: ApiCallback) {
+        val body = JSONObject()
+            .put("name", name)
+            .put("username", username)
+            .put("password", password)
+        post("register.php", body, null, cb)
+    }
+
+    fun login(username: String, password: String, cb: ApiCallback) {
+        val body = JSONObject()
+            .put("username", username)
+            .put("password", password)
+        post("login.php", body, null, cb)
+    }
+
+    /**
+     * POST sync.php — uploads [upserts] (locally dirty rows) and asks for every
+     * server row changed after [since] (null = full download).
+     */
+    fun sync(token: String, since: String?, upserts: JSONArray, cb: ApiCallback) {
+        val body = JSONObject()
+            .put("since", since ?: JSONObject.NULL)
+            .put("upserts", upserts)
+        post("sync.php", body, token, cb)
+    }
+
+    // ---------- internals ----------
+
+    private fun post(path: String, body: JSONObject, token: String?, cb: ApiCallback) {
+        val builder = Request.Builder()
+            .url(API_BASE + path)
+            .post(body.toString().toRequestBody(jsonMediaType))
+        if (!token.isNullOrEmpty()) {
+            builder.header("Authorization", "Bearer $token")
+        }
+        execute(builder.build(), cb)
+    }
+
+    private fun execute(request: Request, cb: ApiCallback) {
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                cb(false, null, str(R.string.error_network))
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val text = response.body?.string()
+                if (text.isNullOrEmpty()) {
+                    cb(false, null, str(R.string.error_no_response))
+                    return
+                }
+                try {
+                    val json = JSONObject(text)
+                    if (json.optBoolean("ok", false)) {
+                        cb(true, json, null)
+                    } else {
+                        cb(false, json, json.optString("error", str(R.string.error_unknown)))
+                    }
+                } catch (e: Exception) {
+                    cb(false, null, str(R.string.error_bad_response))
+                }
+            }
+        })
+    }
+}
