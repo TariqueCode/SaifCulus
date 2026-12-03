@@ -106,6 +106,12 @@ class HisabRepository(
         triggerSync()
     }
 
+    /** All-time balance + total visible transaction count (profile stats). */
+    fun observeProfileStats(): Flow<Pair<Double, Int>> =
+        combine(dao.observeTotalBalance(), dao.observeTotalCount()) { balance, count ->
+            balance to count
+        }
+
     // ---------- Custom categories (local only) ----------
 
     fun observeCategories(): Flow<List<CategoryEntity>> = categoryDao.observeAll()

@@ -49,6 +49,9 @@ interface TransactionDao {
     )
     fun observeTotalBalance(): Flow<Double>
 
+    @Query("SELECT COUNT(*) FROM transactions WHERE deleted = 0")
+    fun observeTotalCount(): Flow<Int>
+
     @Query(
         "SELECT category, type, SUM(amount) AS total FROM transactions " +
             "WHERE deleted = 0 AND date >= :start AND date < :end " +
