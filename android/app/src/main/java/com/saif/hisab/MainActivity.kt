@@ -122,6 +122,11 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Permanent brand band: this screen's status bar always matches the
+        // band's top color (themes keep status-bar icons light throughout),
+        // so the band is seamless to the very top on every theme and mode.
+        window.statusBarColor = Color.parseColor("#071633")
+
         // Top bar: sync icon button + profile avatar (→ profile screen).
         btnSyncTop = findViewById(R.id.btnSyncTop)
         tvAvatarInitial = findViewById(R.id.tvAvatarInitial)
