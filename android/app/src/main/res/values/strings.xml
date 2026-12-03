@@ -163,8 +163,33 @@
     <string name="col_amount">Amount</string>
     <string name="pdf_page">Page %1$d of %2$d</string>
 
+    <!-- Brand / splash -->
+    <string name="tagline">Smart Accounting • Better Tomorrow</string>
+    <string name="version_label">Version %1$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_member_since">Member since %1$s</string>
+    <string name="profile_edit_name">Edit display name</string>
+    <string name="profile_change_photo">Change profile photo</string>
+    <string name="profile_change_password">Change password</string>
+    <string name="profile_guest_message">You are using SaifCulus as a guest. Log in or create an account to manage your profile, add a photo and back up your records to the cloud.</string>
+    <string name="profile_name_updated">Name updated</string>
+    <string name="profile_name_empty">Please enter a name</string>
+    <string name="profile_update_failed">Could not update the profile</string>
+    <string name="profile_photo_updated">Profile photo updated</string>
+    <string name="profile_photo_failed">Could not update the photo</string>
+    <string name="hint_current_password">Current password</string>
+    <string name="hint_new_password">New password</string>
+    <string name="hint_confirm_password">Confirm new password</string>
+    <string name="password_mismatch">The new passwords do not match</string>
+    <string name="password_changed">Password changed</string>
+    <string name="password_change_failed">Could not change the password</string>
+    <string name="error_wrong_password">Current password is wrong</string>
+
     <!-- Content descriptions -->
     <string name="cd_logo">SaifCulus logo</string>
+    <string name="cd_profile_photo">Profile photo</string>
     <string name="cd_account">Account</string>
     <string name="cd_search">Search</string>
     <string name="cd_back">Back</string>
