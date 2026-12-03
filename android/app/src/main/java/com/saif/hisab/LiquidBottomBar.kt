@@ -722,7 +722,7 @@ class LiquidBottomBar @JvmOverloads constructor(
             my = (blobPts[i][1] + blobPts[n][1]) / 2f
             blobPath.quadTo(blobPts[i][0], blobPts[i][1], mx, my)
         }
-        blobPath.closePath()
+        blobPath.close()
     }
 
     /** Point + outward normal on a capsule perimeter at arc fraction [s]. */
