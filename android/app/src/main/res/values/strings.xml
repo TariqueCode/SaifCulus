@@ -35,7 +35,7 @@
     <string name="category_summary_title">Summary by category</string>
     <string name="no_data_month">No entries this month</string>
     <string name="transactions_title">Transactions</string>
-    <string name="delete_hint">Long-press any transaction to delete it</string>
+    <string name="delete_hint">Tap a transaction to edit it; long-press to delete it</string>
     <string name="empty_transactions">No transactions this month.\nTap the + button below to add your first transaction.</string>
     <string name="add_transaction">Add new transaction</string>
     <string name="logout">Log out</string>
@@ -55,8 +55,15 @@
     <string name="language_bn">বাংলা</string>
     <string name="language_en">English</string>
 
-    <!-- Add transaction -->
+    <!-- Theme -->
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">Device</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Add / edit transaction -->
     <string name="add_title">New transaction</string>
+    <string name="edit_title">Edit transaction</string>
     <string name="type_income">Income</string>
     <string name="type_expense">Expense</string>
     <string name="hint_amount">Amount (৳)</string>
@@ -67,6 +74,7 @@
     <string name="amount_invalid">Please enter a valid amount</string>
     <string name="category_required">Please choose a category</string>
     <string name="transaction_added">Transaction added</string>
+    <string name="transaction_updated">Transaction updated</string>
     <string name="save_failed">Could not save</string>
 
     <!-- Delete -->
@@ -76,6 +84,60 @@
     <string name="btn_cancel">Cancel</string>
     <string name="transaction_deleted">Transaction deleted</string>
     <string name="delete_failed">Could not delete</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search by note or category</string>
+    <string name="search_no_results">No transactions match your search</string>
+
+    <!-- Custom categories -->
+    <string name="manage_categories">Manage categories</string>
+    <string name="add_category">Add category</string>
+    <string name="category_name_hint">Category name</string>
+    <string name="btn_add">Add</string>
+    <string name="category_added">Category added</string>
+    <string name="category_exists">This category already exists</string>
+    <string name="category_empty_name">Please enter a category name</string>
+    <string name="delete_category_title">Delete category?</string>
+    <string name="delete_category_message">“%1$s” will be removed from your custom categories. Existing transactions keep their category name.</string>
+    <string name="category_deleted">Category deleted</string>
+    <string name="no_custom_categories">No custom categories yet</string>
+
+    <!-- Chart -->
+    <string name="chart_title">Income vs expense — last 6 months</string>
+
+    <!-- Budget -->
+    <string name="budget_title">Monthly budget</string>
+    <string name="budget_not_set">No budget set yet</string>
+    <string name="budget_set_btn">Set budget</string>
+    <string name="budget_edit_btn">Edit</string>
+    <string name="budget_dialog_title">Set monthly budget</string>
+    <string name="budget_hint">Budget amount (৳)</string>
+    <string name="budget_progress">%1$s spent of %2$s</string>
+    <string name="budget_over">Over budget!</string>
+    <string name="budget_remove">Remove budget</string>
+    <string name="budget_saved">Budget saved</string>
+    <string name="budget_removed">Budget removed</string>
+    <string name="budget_invalid">Please enter a valid budget amount</string>
+
+    <!-- Export (CSV + PDF) -->
+    <string name="export_csv">Export CSV</string>
+    <string name="export_pdf">Export PDF</string>
+    <string name="export_empty">Nothing to export for this month</string>
+    <string name="export_failed">Export failed</string>
+    <string name="share_title">Share statement</string>
+    <string name="statement_title">Statement — %1$s</string>
+    <string name="col_date">Date</string>
+    <string name="col_category">Category</string>
+    <string name="col_note">Note</string>
+    <string name="col_type">Type</string>
+    <string name="col_amount">Amount</string>
+    <string name="pdf_page">Page %1$d of %2$d</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_logo">SaifCulus logo</string>
+    <string name="cd_account">Account</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_back">Back</string>
 
     <!-- Network errors (ApiClient) -->
     <string name="error_network">Network problem, please try again</string>
