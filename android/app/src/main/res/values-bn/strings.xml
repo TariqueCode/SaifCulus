@@ -61,6 +61,36 @@
     <string name="theme_light">লাইট</string>
     <string name="theme_dark">ডার্ক</string>
 
+    <!-- Bottom navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_transactions">লেনদেন</string>
+    <string name="nav_stats">পরিসংখ্যান</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="account_label">অ্যাকাউন্ট</string>
+    <string name="stats_title">পরিসংখ্যান</string>
+    <string name="export_label">স্টেটমেন্ট এক্সপোর্ট</string>
+    <string name="logout_message">অ্যাকাউন্ট থেকে লগআউট করবেন? আপনার হিসাব এই ডিভাইসেই থাকবে, আবার লগইন না করা পর্যন্ত ক্লাউড সিঙ্ক বন্ধ থাকবে।</string>
+    <string name="cd_selected">নির্বাচিত</string>
+
+    <!-- Mode (light / dark — separate from the color theme) -->
+    <string name="mode_label">মোড</string>
+    <string name="mode_device">ডিভাইস</string>
+    <string name="mode_light">লাইট</string>
+    <string name="mode_dark">ডার্ক</string>
+
+    <!-- Color themes -->
+    <string name="theme_color_label">থিমের রং</string>
+    <string name="theme_emerald">পান্না</string>
+    <string name="theme_red">লাল</string>
+    <string name="theme_blue">নীল</string>
+    <string name="theme_green">সবুজ</string>
+    <string name="theme_yellow">হলুদ</string>
+    <string name="theme_pink">গোলাপী</string>
+    <string name="theme_purple">বেগুনী</string>
+
     <!-- Add / edit transaction -->
     <string name="add_title">নতুন লেনদেন</string>
     <string name="edit_title">লেনদেন সম্পাদনা</string>
