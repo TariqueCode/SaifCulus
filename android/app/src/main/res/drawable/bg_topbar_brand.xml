@@ -19,18 +19,13 @@
         </shape>
     </item>
 
-    <!-- Signature detail: a 2dp gold hairline along the bottom edge that
-         starts as the logo's solid gold on the left and fades out toward
-         the right, dissolving into the navy. -->
+    <!-- Signature detail: a uniform 2dp gold hairline along the bottom
+         edge — the logo's solid gold, identical from edge to edge. -->
     <item
         android:height="2dp"
         android:gravity="bottom">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="0"
-                android:endColor="#00F4C83D"
-                android:startColor="#F4C83D"
-                android:type="linear" />
+            <solid android:color="#F4C83D" />
         </shape>
     </item>
 
