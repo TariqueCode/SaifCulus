@@ -35,7 +35,7 @@
     <string name="category_summary_title">ক্যাটাগরি অনুযায়ী সারসংক্ষেপ</string>
     <string name="no_data_month">এই মাসে কোনো হিসাব নেই</string>
     <string name="transactions_title">লেনদেনসমূহ</string>
-    <string name="delete_hint">মুছে ফেলতে যেকোনো লেনদেনের উপর লম্বা চাপ দিন</string>
+    <string name="delete_hint">সম্পাদনা করতে লেনদেনে চাপ দিন; মুছতে লম্বা চাপ দিন</string>
     <string name="empty_transactions">এই মাসে কোনো লেনদেন নেই।\nনিচের + বাটনে চাপ দিয়ে প্রথম লেনদেন যোগ করুন।</string>
     <string name="add_transaction">নতুন লেনদেন যোগ করুন</string>
     <string name="logout">লগআউট</string>
@@ -55,8 +55,15 @@
     <string name="language_bn">বাংলা</string>
     <string name="language_en">English</string>
 
-    <!-- Add transaction -->
+    <!-- Theme -->
+    <string name="theme_label">থিম</string>
+    <string name="theme_system">ডিভাইস অনুযায়ী</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+
+    <!-- Add / edit transaction -->
     <string name="add_title">নতুন লেনদেন</string>
+    <string name="edit_title">লেনদেন সম্পাদনা</string>
     <string name="type_income">আয়</string>
     <string name="type_expense">ব্যয়</string>
     <string name="hint_amount">পরিমাণ (৳)</string>
@@ -67,6 +74,7 @@
     <string name="amount_invalid">সঠিক পরিমাণ লিখুন</string>
     <string name="category_required">ক্যাটাগরি বেছে নিন</string>
     <string name="transaction_added">লেনদেন যোগ হয়েছে</string>
+    <string name="transaction_updated">লেনদেন হালনাগাদ হয়েছে</string>
     <string name="save_failed">সংরক্ষণ করা যায়নি</string>
 
     <!-- Delete -->
@@ -76,6 +84,60 @@
     <string name="btn_cancel">বাতিল</string>
     <string name="transaction_deleted">লেনদেন মুছে ফেলা হয়েছে</string>
     <string name="delete_failed">মুছতে সমস্যা হয়েছে</string>
+
+    <!-- Search -->
+    <string name="search_hint">নোট বা ক্যাটাগরি দিয়ে খুঁজুন</string>
+    <string name="search_no_results">আপনার খোঁজের সাথে মিলে এমন কোনো লেনদেন নেই</string>
+
+    <!-- Custom categories -->
+    <string name="manage_categories">ক্যাটাগরি পরিচালনা</string>
+    <string name="add_category">ক্যাটাগরি যোগ করুন</string>
+    <string name="category_name_hint">ক্যাটাগরির নাম</string>
+    <string name="btn_add">যোগ করুন</string>
+    <string name="category_added">ক্যাটাগরি যোগ হয়েছে</string>
+    <string name="category_exists">এই ক্যাটাগরি ইতিমধ্যে আছে</string>
+    <string name="category_empty_name">ক্যাটাগরির নাম লিখুন</string>
+    <string name="delete_category_title">ক্যাটাগরি মুছবেন?</string>
+    <string name="delete_category_message">“%1$s” আপনার কাস্টম ক্যাটাগরি থেকে সরিয়ে ফেলা হবে। আগের লেনদেনে এই নামটি থেকেই যাবে।</string>
+    <string name="category_deleted">ক্যাটাগরি মুছে ফেলা হয়েছে</string>
+    <string name="no_custom_categories">এখনো কোনো কাস্টম ক্যাটাগরি নেই</string>
+
+    <!-- Chart -->
+    <string name="chart_title">আয় বনাম ব্যয় — গত ৬ মাস</string>
+
+    <!-- Budget -->
+    <string name="budget_title">মাসিক বাজেট</string>
+    <string name="budget_not_set">এখনো কোনো বাজেট সেট করা হয়নি</string>
+    <string name="budget_set_btn">বাজেট সেট করুন</string>
+    <string name="budget_edit_btn">পরিবর্তন</string>
+    <string name="budget_dialog_title">মাসিক বাজেট সেট করুন</string>
+    <string name="budget_hint">বাজেটের পরিমাণ (৳)</string>
+    <string name="budget_progress">খরচ হয়েছে %1$s, বাজেট %2$s</string>
+    <string name="budget_over">বাজেট ছাড়িয়ে গেছে!</string>
+    <string name="budget_remove">বাজেট সরান</string>
+    <string name="budget_saved">বাজেট সংরক্ষিত হয়েছে</string>
+    <string name="budget_removed">বাজেট সরানো হয়েছে</string>
+    <string name="budget_invalid">সঠিক বাজেটের পরিমাণ লিখুন</string>
+
+    <!-- Export (CSV + PDF) -->
+    <string name="export_csv">CSV এক্সপোর্ট</string>
+    <string name="export_pdf">PDF এক্সপোর্ট</string>
+    <string name="export_empty">এই মাসে এক্সপোর্ট করার মতো কিছু নেই</string>
+    <string name="export_failed">এক্সপোর্ট ব্যর্থ হয়েছে</string>
+    <string name="share_title">স্টেটমেন্ট শেয়ার করুন</string>
+    <string name="statement_title">স্টেটমেন্ট — %1$s</string>
+    <string name="col_date">তারিখ</string>
+    <string name="col_category">ক্যাটাগরি</string>
+    <string name="col_note">নোট</string>
+    <string name="col_type">ধরন</string>
+    <string name="col_amount">পরিমাণ</string>
+    <string name="pdf_page">পৃষ্ঠা %1$d / %2$d</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_logo">SaifCulus লোগো</string>
+    <string name="cd_account">অ্যাকাউন্ট</string>
+    <string name="cd_search">খুঁজুন</string>
+    <string name="cd_back">পেছনে</string>
 
     <!-- Network errors (ApiClient) -->
     <string name="error_network">নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন</string>
