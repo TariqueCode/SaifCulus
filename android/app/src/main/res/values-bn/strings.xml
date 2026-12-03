@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SaifCulus</string>
+
+    <!-- Login -->
+    <string name="login_tagline">আপনার প্রতিদিনের আয়-ব্যয়ের হিসাব</string>
+    <string name="hint_name">আপনার নাম</string>
+    <string name="hint_username">ইউজারনেম</string>
+    <string name="hint_password">পাসওয়ার্ড</string>
+    <string name="btn_login">লগইন</string>
+    <string name="link_register">অ্যাকাউন্ট নেই? রেজিস্টার করুন</string>
+    <string name="btn_continue_guest">অ্যাকাউন্ট ছাড়া ব্যবহার করুন</string>
+    <string name="login_empty_fields">ইউজারনেম ও পাসওয়ার্ড দিন</string>
+    <string name="welcome_user">স্বাগতম, %1$s</string>
+    <string name="login_failed">লগইন ব্যর্থ হয়েছে, আবার চেষ্টা করুন</string>
+
+    <!-- Register -->
+    <string name="register_title">নতুন অ্যাকাউন্ট</string>
+    <string name="register_subtitle">কয়েক সেকেন্ডেই রেজিস্টার করুন</string>
+    <string name="btn_register">রেজিস্টার</string>
+    <string name="link_login">ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন</string>
+    <string name="register_empty_fields">সবগুলো ঘর পূরণ করুন</string>
+    <string name="password_too_short">পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে</string>
+    <string name="register_success">অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন</string>
+    <string name="register_failed">রেজিস্টার করা যায়নি</string>
+
+    <!-- Dashboard -->
+    <string name="welcome_guest">স্বাগতম, অতিথি</string>
+    <string name="guest_mode">গেস্ট মোড</string>
+    <string name="balance_label">সর্বমোট ব্যালান্স (সব সময়ের)</string>
+    <string name="month_income_label">এই মাসের আয়</string>
+    <string name="month_expense_label">এই মাসের ব্যয়</string>
+    <string name="btn_prev_month">আগের</string>
+    <string name="btn_next_month">পরের</string>
+    <string name="category_summary_title">ক্যাটাগরি অনুযায়ী সারসংক্ষেপ</string>
+    <string name="no_data_month">এই মাসে কোনো হিসাব নেই</string>
+    <string name="transactions_title">লেনদেনসমূহ</string>
+    <string name="delete_hint">মুছে ফেলতে যেকোনো লেনদেনের উপর লম্বা চাপ দিন</string>
+    <string name="empty_transactions">এই মাসে কোনো লেনদেন নেই।\nনিচের + বাটনে চাপ দিয়ে প্রথম লেনদেন যোগ করুন।</string>
+    <string name="add_transaction">নতুন লেনদেন যোগ করুন</string>
+    <string name="logout">লগআউট</string>
+
+    <!-- Sync -->
+    <string name="action_sync">এখনই সিঙ্ক করুন</string>
+    <string name="syncing">সিঙ্ক হচ্ছে…</string>
+    <string name="sync_done">সিঙ্ক সম্পন্ন হয়েছে</string>
+    <string name="sync_failed">সিঙ্ক হয়নি — পরে আবার চেষ্টা হবে</string>
+    <string name="sync_last">সর্বশেষ সিঙ্ক: %1$s</string>
+    <string name="sync_never">এখনো সিঙ্ক হয়নি</string>
+    <string name="sync_offline">অফলাইনে আছে — ইন্টারনেট এলে সিঙ্ক হবে</string>
+    <string name="sync_guest_hint">গেস্ট মোড — ক্লাউডে ব্যাকআপ রাখতে লগইন করুন</string>
+
+    <!-- Language -->
+    <string name="language_label">ভাষা</string>
+    <string name="language_bn">বাংলা</string>
+    <string name="language_en">English</string>
+
+    <!-- Add transaction -->
+    <string name="add_title">নতুন লেনদেন</string>
+    <string name="type_income">আয়</string>
+    <string name="type_expense">ব্যয়</string>
+    <string name="hint_amount">পরিমাণ (৳)</string>
+    <string name="label_category">ক্যাটাগরি</string>
+    <string name="hint_note">নোট (ঐচ্ছিক)</string>
+    <string name="hint_date">তারিখ</string>
+    <string name="btn_save">সংরক্ষণ করুন</string>
+    <string name="amount_invalid">সঠিক পরিমাণ লিখুন</string>
+    <string name="category_required">ক্যাটাগরি বেছে নিন</string>
+    <string name="transaction_added">লেনদেন যোগ হয়েছে</string>
+    <string name="save_failed">সংরক্ষণ করা যায়নি</string>
+
+    <!-- Delete -->
+    <string name="delete_title">লেনদেন মুছে ফেলবেন?</string>
+    <string name="delete_message">%1$s — %2$s\nএই হিসাবটি আপনার রেকর্ড থেকে সরিয়ে ফেলা হবে।</string>
+    <string name="btn_delete">মুছুন</string>
+    <string name="btn_cancel">বাতিল</string>
+    <string name="transaction_deleted">লেনদেন মুছে ফেলা হয়েছে</string>
+    <string name="delete_failed">মুছতে সমস্যা হয়েছে</string>
+
+    <!-- Network errors (ApiClient) -->
+    <string name="error_network">নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন</string>
+    <string name="error_no_response">সার্ভার থেকে কোনো উত্তর পাওয়া যায়নি</string>
+    <string name="error_bad_response">সার্ভারের উত্তর বোঝা যায়নি</string>
+    <string name="error_unknown">কিছু একটা ভুল হয়েছে</string>
+
+    <!-- Default categories -->
+    <string-array name="categories_income">
+        <item>বেতন</item>
+        <item>ব্যবসা</item>
+        <item>ফ্রিল্যান্স</item>
+        <item>অন্যান্য আয়</item>
+    </string-array>
+    <string-array name="categories_expense">
+        <item>খাবার</item>
+        <item>যাতায়াত</item>
+        <item>বাসা ভাড়া</item>
+        <item>বাজার</item>
+        <item>মোবাইল/ইন্টারনেট</item>
+        <item>চিকিৎসা</item>
+        <item>শিক্ষা</item>
+        <item>অন্যান্য খরচ</item>
+    </string-array>
+</resources>
