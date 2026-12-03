@@ -49,16 +49,19 @@
     <color name="red_on_secondary_container">#3A0F0C</color>
     <color name="red_status">#8E1414</color>
 
-    <!-- Blue -->
-    <color name="blue_primary">#1565C0</color>
+    <!-- Teal (the COLOR_BLUE slot; recolored from blue in 3.2.3 because the
+         brand default is now azure and the two blues duplicated each other.
+         Resource names keep the "blue_" prefix so the theme key and saved
+         preferences are untouched — only the values changed.) -->
+    <color name="blue_primary">#0E9594</color>
     <color name="blue_on_primary">#FFFFFF</color>
-    <color name="blue_primary_container">#D3E3FD</color>
-    <color name="blue_on_primary_container">#041E49</color>
-    <color name="blue_secondary">#4A6FA5</color>
+    <color name="blue_primary_container">#C7EDEC</color>
+    <color name="blue_on_primary_container">#003733</color>
+    <color name="blue_secondary">#357F7D</color>
     <color name="blue_on_secondary">#FFFFFF</color>
-    <color name="blue_secondary_container">#DCE7F5</color>
-    <color name="blue_on_secondary_container">#0E2A4A</color>
-    <color name="blue_status">#0D47A1</color>
+    <color name="blue_secondary_container">#D2E8E7</color>
+    <color name="blue_on_secondary_container">#0C2E2D</color>
+    <color name="blue_status">#0A6B6A</color>
 
     <!-- Green -->
     <color name="green_primary">#2E7D32</color>
