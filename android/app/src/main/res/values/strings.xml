@@ -83,7 +83,7 @@
 
     <!-- Color themes -->
     <string name="theme_color_label">Theme color</string>
-    <string name="theme_emerald">Emerald</string>
+    <string name="theme_emerald">SaifCulus</string>
     <string name="theme_red">Red</string>
     <string name="theme_blue">Blue</string>
     <string name="theme_green">Green</string>
