@@ -23,8 +23,8 @@ android {
         applicationId = "bd.info.saif.culus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 20
-        versionName = "3.2.15"
+        versionCode = 21
+        versionName = "3.2.16"
         buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
@@ -52,7 +52,10 @@ android {
             // The shipped build is a proper RELEASE build (not debuggable):
             // signed with the owner keystore when CI supplies it.
             signingConfigs.findByName("owner")?.let { signingConfig = it }
-            isMinifyEnabled = false
+            // R8 obfuscation + shrinking: the anti-tamper checks (and the
+            // rest of the code) become far harder to locate and patch out.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
