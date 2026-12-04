@@ -123,4 +123,7 @@
     <color name="purple_secondary_container">#E9D8EE</color>
     <color name="purple_on_secondary_container">#291132</color>
     <color name="purple_status">#231051</color>
+    <!-- Top bar follows the app mode (v3.2.10): pale bar in light mode, brand navy in dark. -->
+    <color name="topbar_status">#F4F8FD</color>
+    <color name="topbar_icon">#0B2A5B</color>
 </resources>
