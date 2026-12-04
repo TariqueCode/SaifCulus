@@ -1,26 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Permanent brand band for the main top bar. EVERY color here is a
-     literal hex sampled from the app logo — no color-resource and no
-     theme-attribute references — so neither the seven color themes nor
-     light/dark mode can ever change the background the logo sits on.
-     Top #071633 matches the status-bar color MainActivity sets for this
-     screen, so the band reads as one seamless surface to the very top. -->
+<!-- Top-bar band, LIGHT mode (v3.2.10): the band follows the app mode.
+     Light mode gets a pale brand-blue gradient so the navy topbar logo
+     reads clearly; drawable-night keeps the deep-navy brand band with the
+     white logo. The signature gold hairline stays identical in both. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Deep-navy gradient in the logo's own blue family. -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#0E3A6E"
-                android:endColor="#0B2A5B"
-                android:startColor="#071633"
+                android:centerColor="#E3EEFB"
+                android:endColor="#D7E6F8"
+                android:startColor="#FFFFFF"
                 android:type="linear" />
         </shape>
     </item>
 
-    <!-- Signature detail: a uniform 2dp gold hairline along the bottom
-         edge — the logo's solid gold, identical from edge to edge. -->
     <item
         android:height="2dp"
         android:gravity="bottom">
