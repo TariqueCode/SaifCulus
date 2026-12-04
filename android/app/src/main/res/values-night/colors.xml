@@ -123,4 +123,6 @@
     <color name="purple_secondary_container">#371C40</color>
     <color name="purple_on_secondary_container">#E2C6EB</color>
     <color name="purple_status">#140731</color>
+    <color name="topbar_status">#071633</color>
+    <color name="topbar_icon">#FFFFFF</color>
 </resources>
