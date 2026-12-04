@@ -12,8 +12,8 @@ android {
         applicationId = "com.saif.hisab"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "3.2.5"
+        versionCode = 11
+        versionName = "3.2.6"
     }
 
     // Owner signing: CI supplies the Tarique keystore via env vars
