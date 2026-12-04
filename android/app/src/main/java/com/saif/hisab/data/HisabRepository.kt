@@ -39,7 +39,8 @@ sealed class SyncResult {
  */
 class HisabRepository(
     private val dao: TransactionDao,
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val recurringDao: RecurringDao
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -128,6 +129,69 @@ class HisabRepository(
 
     suspend fun deleteCategory(id: Long) {
         categoryDao.deleteById(id)
+    }
+
+    // ---------- Recurring transactions (rules are local only) ----------
+
+    fun observeRecurring(): Flow<List<RecurringEntity>> = recurringDao.observeAll()
+
+    suspend fun addRecurring(
+        type: String,
+        amount: Double,
+        category: String,
+        note: String?,
+        dayOfMonth: Int
+    ) {
+        recurringDao.insert(
+            RecurringEntity(
+                type = type,
+                amount = amount,
+                category = category,
+                note = note?.takeIf { it.isNotEmpty() },
+                dayOfMonth = dayOfMonth.coerceIn(1, 28)
+            )
+        )
+        generateDueRecurring()
+    }
+
+    suspend fun setRecurringActive(id: Long, active: Boolean) {
+        recurringDao.setActive(id, active)
+        if (active) generateDueRecurring()
+    }
+
+    suspend fun deleteRecurring(id: Long) {
+        recurringDao.deleteById(id)
+    }
+
+    /**
+     * Adds this month's transaction for every active rule whose day has
+     * arrived and that has not run yet this month. Idempotent — safe to
+     * call on every app start. Generated rows are ordinary transactions
+     * (own uuid, marked dirty), so they sync like any other entry.
+     */
+    suspend fun generateDueRecurring() {
+        val today = java.time.LocalDate.now()
+        val thisMonth = java.time.YearMonth.now().toString() // "YYYY-MM"
+        var generated = false
+        for (rule in recurringDao.getActiveOnce()) {
+            if (rule.lastRunMonth == thisMonth) continue
+            if (today.dayOfMonth < rule.dayOfMonth) continue
+            val date = java.time.YearMonth.now().atDay(rule.dayOfMonth).toString()
+            dao.insert(
+                TransactionEntity(
+                    uuid = UUID.randomUUID().toString(),
+                    type = rule.type,
+                    amount = rule.amount,
+                    category = rule.category,
+                    note = rule.note,
+                    date = date,
+                    dirty = true
+                )
+            )
+            recurringDao.setLastRunMonth(rule.id, thisMonth)
+            generated = true
+        }
+        if (generated) triggerSync()
     }
 
     // ---------- Chart ----------
