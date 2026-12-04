@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build release APK
     runs-on: ubuntu-latest
 
     env:
@@ -43,16 +43,19 @@ jobs:
             echo "KEYSTORE_PATH=" >> "$GITHUB_ENV"
           fi
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleRelease --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hisab-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: hisab-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Prepare release asset (stable name)
+        run: cp android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/app-debug.apk
 
       - name: Publish to "latest" release
         uses: softprops/action-gh-release@v2
@@ -60,6 +63,6 @@ jobs:
           tag_name: latest
           name: SaifCulus — Latest Build
           body: |
-            SaifCulus (Daily Hisab) Android অ্যাপের সর্বশেষ debug বিল্ড।
+            SaifCulus (Daily Hisab) Android অ্যাপের সর্বশেষ অফিসিয়াল রিলিজ বিল্ড।
             নিচের **app-debug.apk** ফাইলটি ডাউনলোড করে Android ফোনে ইনস্টল করুন।
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: android/app/build/outputs/apk/release/app-debug.apk
