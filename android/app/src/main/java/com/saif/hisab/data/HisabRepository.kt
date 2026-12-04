@@ -260,4 +260,153 @@ class HisabRepository(
                 if (cont.isActive) cont.resume(Triple(ok, json, error))
             }
         }
+
+    // ---------- File backup & restore ----------
+
+    /** Outcome of a backup restore: how many rows were merged in. */
+    data class RestoreResult(val transactions: Int, val categories: Int)
+
+    /**
+     * Builds the full local backup as one JSON document: every transaction
+     * (including soft-deleted tombstones, with uuids and deleted flags),
+     * the custom categories, and the monthly budget. The document carries
+     * a format marker and a format version so restore can validate it
+     * strictly. Works in guest mode too — everything here is local data.
+     */
+    suspend fun buildBackupJson(): JSONObject {
+        val transactions = JSONArray()
+        for (row in dao.getAllForBackup()) {
+            transactions.put(
+                JSONObject()
+                    .put("uuid", row.uuid)
+                    .put("type", row.type)
+                    .put("amount", row.amount)
+                    .put("category", row.category)
+                    .put("note", row.note ?: JSONObject.NULL)
+                    .put("date", row.date)
+                    .put("deleted", if (row.deleted) 1 else 0)
+            )
+        }
+        val categories = JSONArray()
+        for (category in categoryDao.getAllOnce()) {
+            categories.put(
+                JSONObject()
+                    .put("name", category.name)
+                    .put("type", category.type)
+            )
+        }
+        return JSONObject()
+            .put("format", BACKUP_FORMAT)
+            .put("version", BACKUP_VERSION)
+            .put(
+                "exported_at",
+                java.time.LocalDateTime.now().format(
+                    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                )
+            )
+            .put("transactions", transactions)
+            .put("categories", categories)
+            .put("budget", Session.budget())
+    }
+
+    /**
+     * Merges a backup document into the local database. Validation is
+     * strict — the root must carry our format marker and version, and
+     * every item must be well-formed; anything else throws
+     * [IllegalArgumentException] BEFORE any row is written, so a bad file
+     * can never half-apply. Merging follows the same apply-by-uuid
+     * semantics as sync (insert or overwrite by uuid); restored rows are
+     * marked dirty so they upload on the next sync when signed in.
+     * A tombstone for an unknown uuid is inserted as a deleted+dirty row,
+     * so the deletion can still propagate through sync later.
+     */
+    suspend fun restoreFromBackup(root: JSONObject): RestoreResult {
+        require(root.optString("format", "") == BACKUP_FORMAT) { "bad format marker" }
+        require(root.optInt("version", -1) == BACKUP_VERSION) { "bad format version" }
+        val txnArray = root.optJSONArray("transactions")
+            ?: throw IllegalArgumentException("missing transactions")
+        val catArray = root.optJSONArray("categories") ?: JSONArray()
+
+        // Parse and validate EVERYTHING first; write nothing until the
+        // whole document is known to be well-formed.
+        val parsedTxns = ArrayList<TransactionEntity>(txnArray.length())
+        for (i in 0 until txnArray.length()) {
+            val item = txnArray.optJSONObject(i)
+                ?: throw IllegalArgumentException("bad transaction item")
+            val uuid = item.optString("uuid", "")
+            require(uuid.matches(UUID_REGEX)) { "bad uuid" }
+            val type = item.optString("type", "")
+            require(type == "income" || type == "expense") { "bad type" }
+            require(item.has("amount") && !item.isNull("amount")) { "bad amount" }
+            val amount = item.optDouble("amount", Double.NaN)
+            require(amount.isFinite()) { "bad amount" }
+            val category = item.optString("category", "")
+            require(category.isNotEmpty()) { "bad category" }
+            val date = item.optString("date", "")
+            require(date.matches(DATE_REGEX)) { "bad date" }
+            val note = if (item.isNull("note")) null
+            else item.optString("note", "").takeIf { it.isNotEmpty() }
+            val deleted = item.optInt("deleted", 0) == 1
+            parsedTxns.add(
+                TransactionEntity(
+                    uuid = uuid, type = type, amount = amount,
+                    category = category, note = note, date = date,
+                    deleted = deleted, dirty = true
+                )
+            )
+        }
+        val parsedCats = ArrayList<CategoryEntity>(catArray.length())
+        for (i in 0 until catArray.length()) {
+            val item = catArray.optJSONObject(i)
+                ?: throw IllegalArgumentException("bad category item")
+            val name = item.optString("name", "")
+            val type = item.optString("type", "")
+            require(name.isNotEmpty() && (type == "income" || type == "expense")) {
+                "bad category"
+            }
+            parsedCats.add(CategoryEntity(name = name, type = type))
+        }
+        val budget = if (root.has("budget") && !root.isNull("budget")) {
+            root.optDouble("budget", 0.0).takeIf { it.isFinite() && it > 0.0 }
+        } else {
+            null
+        }
+
+        // Apply: insert-or-overwrite by uuid, keeping the local row id (and
+        // its server id) when the row already exists here.
+        for (parsed in parsedTxns) {
+            val existing = dao.getByUuid(parsed.uuid)
+            dao.insert(
+                parsed.copy(
+                    localId = existing?.localId ?: 0,
+                    serverId = existing?.serverId,
+                    serverUpdatedAt = existing?.serverUpdatedAt
+                )
+            )
+        }
+        var categoriesAdded = 0
+        for (category in parsedCats) {
+            try {
+                categoryDao.insert(category)
+                categoriesAdded++
+            } catch (e: Exception) {
+                // (type, name) already exists — merging skips duplicates.
+            }
+        }
+        if (budget != null) {
+            Session.setBudget(budget)
+        }
+        triggerSync()
+        return RestoreResult(parsedTxns.size, categoriesAdded)
+    }
+
+    companion object {
+        /** Format marker written into (and required in) backup files. */
+        const val BACKUP_FORMAT = "saifculus-backup"
+        const val BACKUP_VERSION = 1
+        private val UUID_REGEX =
+            Regex("^[A-Za-z0-9\\-]{8,36}$")
+        private val DATE_REGEX =
+            Regex("^\\d{4}-\\d{2}-\\d{2}$")
+    }
 }
