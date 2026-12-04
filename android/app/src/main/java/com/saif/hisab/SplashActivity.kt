@@ -22,6 +22,16 @@ class SplashActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Anti-tamper first (official builds): a re-signed copy stops here,
+        // before the splash, the PIN lock, or any data work. (BaseActivity
+        // also guards, but the splash is the launcher entry — be explicit.)
+        if (SignatureGuard.isBlocked()) {
+            startActivity(Intent(this, TamperActivity::class.java))
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_splash)
 
         // Gentle entrance: the logo scales up slightly while fading in.
@@ -50,6 +60,13 @@ class SplashActivity : BaseActivity() {
     private fun route() {
         if (routed || isFinishing || isDestroyed) return
         routed = true
+        // PIN app lock (cold start): the lock screen comes before the app;
+        // after a successful unlock it routes onward exactly like this.
+        if (AppLock.isLocked()) {
+            startActivity(Intent(this, LockActivity::class.java))
+            finish()
+            return
+        }
         val target = if (Session.isLoggedIn()) {
             MainActivity::class.java
         } else {
