@@ -23,8 +23,8 @@ android {
         applicationId = "com.saif.hisab"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "3.2.9"
+        versionCode = 15
+        versionName = "3.2.10"
         buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
