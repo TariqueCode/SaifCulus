@@ -20,11 +20,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.saif.hisab"
+        applicationId = "bd.info.saif.culus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "3.2.10"
+        versionCode = 17
+        versionName = "3.2.12"
         buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
