@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash background: pure black, matching the owner-supplied logo
-     artwork's own background so the logo blends seamlessly. Same in
-     light and dark mode. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#000000" />
-</shape>
+<!-- Splash background: fixed brand navy gradient with a gold hairline,
+     same in light and dark mode (the splash logo sits transparent on it). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0E3A6E"
+                android:centerColor="#0B2A5B"
+                android:endColor="#071633" />
+        </shape>
+    </item>
+    <item android:gravity="bottom">
+        <shape android:shape="rectangle">
+            <size android:height="3dp" />
+            <solid android:color="#F4C83D" />
+        </shape>
+    </item>
+</layer-list>
