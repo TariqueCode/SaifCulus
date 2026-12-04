@@ -54,6 +54,20 @@
             android:name=".AddTransactionActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
+        <!-- PIN lock screen (cold start + return-from-background). -->
+        <activity
+            android:name=".LockActivity"
+            android:exported="false" />
+
+        <!-- Anti-tamper block screen (official builds with a bad signature). -->
+        <activity
+            android:name=".TamperActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
