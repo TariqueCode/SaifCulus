@@ -1,8 +1,10 @@
 package com.saif.hisab
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -102,6 +104,9 @@ class MainActivity : BaseActivity() {
     private lateinit var tvPinStatus: TextView
     private lateinit var rowPinChange: View
     private lateinit var switchBiometric: com.google.android.material.switchmaterial.SwitchMaterial
+    private lateinit var switchReminder: com.google.android.material.switchmaterial.SwitchMaterial
+    private lateinit var tvCompareIncome: TextView
+    private lateinit var tvCompareExpense: TextView
     private lateinit var tvBiometricHint: TextView
 
     // File backup (Storage Access Framework): create-document for export,
@@ -119,6 +124,22 @@ class MainActivity : BaseActivity() {
             if (uri != null) restoreBackupFrom(uri)
         }
 
+    // Daily reminder: notification permission (Android 13+). Registered
+    // before onCreate, as required.
+    private val notificationPermissionLauncher =
+        registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                Session.setReminderEnabled(true)
+                DailyReminder.schedule(this)
+            } else {
+                Session.setReminderEnabled(false)
+                Toast.makeText(this, R.string.reminder_permission_denied, Toast.LENGTH_LONG).show()
+            }
+            refreshReminderSwitch()
+        }
+
     private val transactionAdapter = TransactionAdapter(
         onClick = { txn -> openEdit(txn) },
         onLongPress = { txn -> confirmDelete(txn) }
@@ -132,6 +153,7 @@ class MainActivity : BaseActivity() {
 
     /** Latest unfiltered month data (source for budget + exports). */
     private var currentData: MonthData = MonthData()
+    private var prevData: MonthData = MonthData()
     private var searchQuery: String = ""
 
     /** Custom categories, kept current from Room (Settings management). */
@@ -145,7 +167,7 @@ class MainActivity : BaseActivity() {
         // Permanent brand band: this screen's status bar always matches the
         // band's top color (themes keep status-bar icons light throughout),
         // so the band is seamless to the very top on every theme and mode.
-        window.statusBarColor = Color.parseColor("#071633")
+        window.statusBarColor = ContextCompat.getColor(this, R.color.topbar_status)
 
         // Top bar: sync icon button + profile avatar (→ profile screen).
         btnSyncTop = findViewById(R.id.btnSyncTop)
@@ -184,6 +206,8 @@ class MainActivity : BaseActivity() {
 
         // Stats
         chartViewStats = findViewById(R.id.chartViewStats)
+        tvCompareIncome = findViewById(R.id.tvCompareIncome)
+        tvCompareExpense = findViewById(R.id.tvCompareExpense)
         rvCategories = findViewById(R.id.rvCategories)
         tvCategoryEmpty = findViewById(R.id.tvCategoryEmpty)
 
@@ -275,6 +299,7 @@ class MainActivity : BaseActivity() {
         tvPinStatus = findViewById(R.id.tvPinStatus)
         rowPinChange = findViewById(R.id.rowPinChange)
         switchBiometric = findViewById(R.id.switchBiometric)
+        switchReminder = findViewById(R.id.switchReminder)
         tvBiometricHint = findViewById(R.id.tvBiometricHint)
         findViewById<View>(R.id.rowAbout).setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
@@ -284,6 +309,10 @@ class MainActivity : BaseActivity() {
             backupOpenLauncher.launch(arrayOf("application/json"))
         }
         setupPinControls()
+        setupReminderControls()
+        findViewById<View>(R.id.rowRecurring).setOnClickListener {
+            startActivity(Intent(this, RecurringActivity::class.java))
+        }
 
         setupSettingsControls()
         refreshAccountUI()
@@ -299,6 +328,14 @@ class MainActivity : BaseActivity() {
                             tvMonthTxn.text = label
                             currentData = data
                             bindData(data)
+                            bindCompare()
+                        }
+                }
+                launch {
+                    monthFlow.flatMapLatest { month -> repository.observeMonth(month.minusMonths(1)) }
+                        .collect { data ->
+                            prevData = data
+                            bindCompare()
                         }
                 }
                 launch {
@@ -319,6 +356,9 @@ class MainActivity : BaseActivity() {
         if (Session.isLoggedIn()) {
             manualSync(showToast = false)
         }
+
+        // Recurring rules: add this month's entries whose day has arrived.
+        lifecycleScope.launch { repository.generateDueRecurring() }
 
         // In-app update check (throttled to once per 24h, silent on failure).
         maybeCheckForUpdate()
@@ -345,6 +385,35 @@ class MainActivity : BaseActivity() {
     }
 
     // ---------- Data binding ----------
+
+    /** Stats: selected month vs the month before it (v3.2.10). */
+    private fun bindCompare() {
+        if (!::tvCompareIncome.isInitialized) return
+        tvCompareIncome.text = compareLine(
+            getString(R.string.type_income), currentData.income, prevData.income
+        )
+        tvCompareExpense.text = compareLine(
+            getString(R.string.type_expense), currentData.expense, prevData.expense
+        )
+    }
+
+    private fun compareLine(label: String, cur: Double, prev: Double): String {
+        val change = when {
+            prev <= 0.0 && cur > 0.0 -> getString(R.string.compare_new)
+            prev <= 0.0 -> "—"
+            else -> {
+                val pct = (cur - prev) / prev * 100.0
+                val arrow = when {
+                    pct > 0.5 -> "▲"
+                    pct < -0.5 -> "▼"
+                    else -> "—"
+                }
+                "$arrow ${String.format(java.util.Locale.US, "%.0f", kotlin.math.abs(pct))}% " +
+                    getString(R.string.compare_vs_last)
+            }
+        }
+        return getString(R.string.compare_line, label, cur.formatMoney(), change)
+    }
 
     private fun bindData(data: MonthData) {
         tvIncome.text = data.income.formatMoney()
@@ -742,6 +811,41 @@ class MainActivity : BaseActivity() {
 
     /** Guards the PIN switch listener against refreshPinUI's programmatic syncs. */
     private var pinSwitchSyncing = false
+
+    // ---------- Daily reminder ----------
+
+    private fun setupReminderControls() {
+        refreshReminderSwitch()
+        switchReminder.setOnCheckedChangeListener { _, isChecked ->
+            // Programmatic refreshes carry the stored value — ignore them.
+            if (isChecked == Session.reminderEnabled()) {
+                return@setOnCheckedChangeListener
+            }
+            if (isChecked) {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermissionLauncher.launch(
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    )
+                } else {
+                    Session.setReminderEnabled(true)
+                    DailyReminder.schedule(this)
+                }
+            } else {
+                Session.setReminderEnabled(false)
+                DailyReminder.cancel(this)
+            }
+            refreshReminderSwitch()
+        }
+    }
+
+    private fun refreshReminderSwitch() {
+        if (::switchReminder.isInitialized) {
+            switchReminder.isChecked = Session.reminderEnabled()
+        }
+    }
 
     private fun setupPinControls() {
         refreshPinUI()
