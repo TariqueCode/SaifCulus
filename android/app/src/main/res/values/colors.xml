@@ -124,6 +124,42 @@
     <color name="purple_on_secondary_container">#291132</color>
     <color name="purple_status">#231051</color>
     <!-- Top bar follows the app mode (v3.2.10): pale bar in light mode, brand navy in dark. -->
+<!-- ===== Per-theme surfaces (light) — a whisper of the hue so the whole
+         environment belongs to the theme (v3.2.14) ===== -->
+    <color name="red_surface">#FFFFFF</color>
+    <color name="red_background">#FCF6F5</color>
+    <color name="red_surface_variant">#F3E2E0</color>
+    <color name="blue_surface">#FFFFFF</color>
+    <color name="blue_background">#F4FAFA</color>
+    <color name="blue_surface_variant">#DFF0EF</color>
+    <color name="green_surface">#FFFFFF</color>
+    <color name="green_background">#F5FAF6</color>
+    <color name="green_surface_variant">#E0EFE4</color>
+    <color name="yellow_surface">#FFFFFF</color>
+    <color name="yellow_background">#FCF9F0</color>
+    <color name="yellow_surface_variant">#F3ECD8</color>
+    <color name="pink_surface">#FFFFFF</color>
+    <color name="pink_background">#FCF5F8</color>
+    <color name="pink_surface_variant">#F3E0E9</color>
+    <color name="purple_surface">#FFFFFF</color>
+    <color name="purple_background">#F8F6FC</color>
+    <color name="purple_surface_variant">#E7E1F3</color>
+
+    <!-- Glass (v3.2.14): clear aqua palette; surfaces carry alpha so the
+         window gradient shines through like water. -->
+    <color name="glass_primary">#0E7EA6</color>
+    <color name="glass_on_primary">#FFFFFF</color>
+    <color name="glass_primary_container">#CDEEF7</color>
+    <color name="glass_on_primary_container">#06303F</color>
+    <color name="glass_secondary">#2E9E8F</color>
+    <color name="glass_on_secondary">#FFFFFF</color>
+    <color name="glass_secondary_container">#D2F0EA</color>
+    <color name="glass_on_secondary_container">#0B352E</color>
+    <color name="glass_status">#0A4A63</color>
+    <color name="glass_surface">#D9FFFFFF</color>
+    <color name="glass_background">#CCEAF3F7</color>
+    <color name="glass_surface_variant">#BFE2F1F5</color>
+    <color name="glass_outline">#9CC4D4</color>
     <color name="topbar_status">#F4F8FD</color>
     <color name="topbar_icon">#0B2A5B</color>
 </resources>
