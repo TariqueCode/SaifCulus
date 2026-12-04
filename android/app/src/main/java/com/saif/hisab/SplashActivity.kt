@@ -1,11 +1,15 @@
 package com.saif.hisab
 
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 
 /**
  * Welcome/splash screen: the brand logo on the fixed navy gradient, shown
@@ -33,6 +37,23 @@ class SplashActivity : BaseActivity() {
         }
 
         setContentView(R.layout.activity_splash)
+
+        // Theme-tinted splash (v3.2.14): a deep gradient of the ACTIVE
+        // color theme instead of the old fixed navy.
+        val status = ContextCompat.getColor(this, statusColorRes(Session.colorTheme()))
+        val splashGrad = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                status,
+                androidx.core.graphics.ColorUtils.blendARGB(
+                    status,
+                    themeColor(com.google.android.material.R.attr.colorPrimary),
+                    0.45f
+                )
+            )
+        )
+        (findViewById<View>(android.R.id.content) as ViewGroup)
+            .getChildAt(0)?.background = splashGrad
 
         // Gentle entrance: the logo scales up slightly while fading in.
         val ivLogo: ImageView = findViewById(R.id.ivSplashLogo)
