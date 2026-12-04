@@ -23,8 +23,8 @@ android {
         applicationId = "bd.info.saif.culus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 19
-        versionName = "3.2.14"
+        versionCode = 20
+        versionName = "3.2.15"
         buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
@@ -49,6 +49,9 @@ android {
             signingConfigs.findByName("owner")?.let { signingConfig = it }
         }
         release {
+            // The shipped build is a proper RELEASE build (not debuggable):
+            // signed with the owner keystore when CI supplies it.
+            signingConfigs.findByName("owner")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
