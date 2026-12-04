@@ -96,7 +96,7 @@ object ApkSign {
                 val entryLen = bb.getLong(pos)
                 if (entryLen < 4 || pos + 8 + entryLen > end + 24) break
                 val id = bb.getInt(pos + 8)
-                if (id == 0x7109871a || id == 0xf05368c0) { // v2 / v3 scheme
+                if (id == 0x7109871a || id == 0xf05368c0.toInt()) { // v2 / v3 scheme
                     val cert = extractFirstCert(block, pos + 12, (entryLen - 4).toInt())
                     if (cert != null) return sha256Hex(cert)
                 }
