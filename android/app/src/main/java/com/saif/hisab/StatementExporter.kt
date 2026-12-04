@@ -20,8 +20,19 @@ import java.util.Locale
  */
 object StatementExporter {
 
-    // Print colors: theme-neutral, readable on paper in any app theme.
-    private val PRINT_GREEN = Color.rgb(11, 110, 79)
+    // Print colors: readable on paper; the title takes the ACTIVE color
+    // theme's primary (light scheme) since 3.2.14.
+    private val PRINT_GREEN: Int
+        get() = when (Session.colorTheme()) {
+            Session.COLOR_RED -> Color.rgb(193, 42, 31)
+            Session.COLOR_BLUE -> Color.rgb(10, 133, 131)
+            Session.COLOR_GREEN -> Color.rgb(34, 129, 66)
+            Session.COLOR_YELLOW -> Color.rgb(150, 110, 4)
+            Session.COLOR_PINK -> Color.rgb(184, 20, 86)
+            Session.COLOR_PURPLE -> Color.rgb(90, 46, 194)
+            Session.COLOR_GLASS -> Color.rgb(14, 126, 166)
+            else -> Color.rgb(11, 126, 212)
+        }
     private val PRINT_DARK = Color.rgb(26, 28, 27)
     private val PRINT_GRAY = Color.rgb(90, 98, 94)
     private val PRINT_ROW_ALT = Color.rgb(238, 244, 240)
