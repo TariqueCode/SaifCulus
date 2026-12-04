@@ -200,6 +200,77 @@
     <string name="error_bad_response">সার্ভারের উত্তর বোঝা যায়নি</string>
     <string name="error_unknown">কিছু একটা ভুল হয়েছে</string>
 
+    <!-- About (3.2.7) -->
+    <string name="about_title">সম্পর্কে</string>
+    <string name="about_intro">SaifCulus আপনার প্রতিদিনের আয়-ব্যয়ের সহজ হিসাবরক্ষক। কয়েক সেকেন্ডেই লেনদেন যোগ করুন, দেখুন আপনার টাকা কোথায় যাচ্ছে, আর সবকিছু রাখুন নিজের ডিভাইসেই — অ্যাপটি সম্পূর্ণ অফলাইনে কাজ করে, চাইলে লগইন করে ক্লাউড ব্যাকআপও রাখতে পারবেন।</string>
+    <string name="about_developer_title">ডেভেলপার</string>
+    <string name="dev_name">Saif Al-Islam</string>
+    <string name="dev_title">ফুল-স্ট্যাক সফটওয়্যার ইঞ্জিনিয়ার ও ডিজিটাল সলিউশনস ডেভেলপার</string>
+    <string name="dev_facts">বিশেষত্ব: ডিজিটাল সলিউশনস ও সিস্টেমস\nঅবস্থান: বাংলাদেশ\nকাজের ধরন: রিমোট / বিশ্বব্যাপী\nফোকাস: ওয়েব • সফটওয়্যার • API • অটোমেশন\nযোগাযোগের ভাষা: English • বাংলা</string>
+    <string name="dev_bio">আমি Saif Al-Islam, বাংলাদেশ-ভিত্তিক একজন ফুল-স্ট্যাক সফটওয়্যার ইঞ্জিনিয়ার ও ডিজিটাল সলিউশনস ডেভেলপার। আমি ইন্টারফেস, অ্যাপ্লিকেশন লজিক, ডাটাবেস, API, অটোমেশন ও ডিপ্লয়মেন্ট — সব স্তর একসাথে গুছিয়ে একটি পূর্ণাঙ্গ সমাধান তৈরি করি।</string>
+    <string name="dev_website_btn">ডেভেলপারের ওয়েবসাইট</string>
+    <string name="about_policy_title">ব্যবহারের নিয়ম ও নীতিমালা</string>
+    <string name="policy_1">১. উদ্দেশ্য — SaifCulus আপনার দৈনন্দিন আয়-ব্যয়ের ব্যক্তিগত হিসাব রাখার অ্যাপ। এই অ্যাপে আসল টাকা লেনদেন, জমা বা প্রসেস করা হয় না; এটি শুধু আপনার দেওয়া হিসাবই সংরক্ষণ করে।</string>
+    <string name="policy_2">২. অফলাইন ও গেস্ট ব্যবহার — অ্যাপটি অ্যাকাউন্ট ছাড়াই পুরোপুরি ব্যবহার করা যায়। গেস্ট মোডে আপনার হিসাব শুধু আপনার ডিভাইসেই থাকে, কোথাও আপলোড হয় না।</string>
+    <string name="policy_3">৩. অ্যাকাউন্ট ও ক্লাউড সিঙ্ক — অ্যাকাউন্ট থাকলে আপনার হিসাব ক্লাউডে ব্যাকআপ ও সিঙ্ক হয়, ফলে যেকোনো ডিভাইসে লগইন করলেই হিসাব ফিরে পাবেন। আপনার ইউজারনেম ও পাসওয়ার্ড গোপন রাখা আপনার নিজের দায়িত্ব।</string>
+    <string name="policy_4">৪. গোপনীয়তা — শুধু আপনার দেওয়া হিসাবের তথ্যই সংরক্ষণ করা হয়। আপনার ডেটা কখনো বিক্রি করা হয় না এবং কোনো তৃতীয় পক্ষের সাথে শেয়ার করা হয় না।</string>
+    <string name="policy_5">৫. আপনার হিসাব, আপনার দায়িত্ব — প্রতিটি এন্ট্রির সঠিকতার দায়িত্ব আপনার নিজের। গুরুত্বপূর্ণ হিসাবের জন্য নিয়মিত সিঙ্ক করুন এবং CSV/PDF এক্সপোর্ট বা ব্যাকআপ ফাইল দিয়ে নিজের কপি রাখুন।</string>
+    <string name="policy_6">৬. সদ্ব্যবহার — অনুগ্রহ করে অ্যাপটি সৎভাবে ব্যবহার করুন: অন্য কারো অ্যাকাউন্টে প্রবেশের চেষ্টা করবেন না এবং সেবাটির কোনো অপব্যবহার করবেন না।</string>
+    <string name="policy_7">৭. নিয়মের পরিবর্তন — এই নিয়মে কখনো পরিবর্তন এলে অ্যাপের আপডেটেড সংস্করণে এখানে নতুন লেখা থাকবে, আর অ্যাপ ব্যবহার চালিয়ে যাওয়া মানেই হালনাগাদ নিয়ম মেনে নেওয়া।</string>
+
+    <!-- Anti-tamper block (3.2.7) -->
+    <string name="tamper_title">অনানুষ্ঠানিক কপি</string>
+    <string name="tamper_message">SaifCulus-এর এই কপিটি অফিসিয়াল নয়। এর স্বাক্ষর (সিগনেচার) ডেভেলপারের কী-এর সাথে মিলছে না, তাই অ্যাপটি চলবে না। অনুগ্রহ করে আমাদের ওয়েবসাইট থেকে অফিসিয়াল অ্যাপটি নতুন করে ডাউনলোড করুন।</string>
+    <string name="tamper_download">ওয়েবসাইট থেকে ডাউনলোড করুন</string>
+    <string name="btn_close">বন্ধ করুন</string>
+
+    <!-- PIN app lock (3.2.7) -->
+    <string name="app_lock_title">অ্যাপ লক</string>
+    <string name="app_lock_desc">৪–৬ ডিজিটের PIN দিয়ে অ্যাপটি সুরক্ষিত রাখুন। অ্যাপ চালু করার সময় এবং অ্যাপ ৫ মিনিটের বেশি ব্যাকগ্রাউন্ডে থাকার পর আবার PIN চাওয়া হবে। PIN ভুলে গেলে অ্যাপের ডেটা মুছে ফেলা ছাড়া ফিরে পাওয়ার আর কোনো উপায় নেই — তাই মনে রাখার মতো PIN বেছে নিন।</string>
+    <string name="app_lock_enable">PIN লক ব্যবহার করুন</string>
+    <string name="app_lock_on">চালু আছে — PIN সেট করা হয়েছে</string>
+    <string name="app_lock_off">বন্ধ আছে</string>
+    <string name="app_lock_change">PIN পরিবর্তন করুন</string>
+    <string name="app_lock_disable_title">অ্যাপ লক বন্ধ করুন</string>
+    <string name="pin_set_title">আপনার PIN সেট করুন</string>
+    <string name="pin_new_hint">নতুন PIN (৪–৬ ডিজিট)</string>
+    <string name="pin_confirm_hint">PIN আবার লিখুন</string>
+    <string name="pin_current_hint">বর্তমান PIN</string>
+    <string name="pin_invalid_format">৪–৬ ডিজিটের PIN দিন</string>
+    <string name="pin_mismatch">দুটি PIN মিলছে না</string>
+    <string name="pin_saved">PIN সংরক্ষিত হয়েছে</string>
+    <string name="biometric_unlock">বায়োমেট্রিক আনলক</string>
+    <string name="biometric_hint_need_pin">বায়োমেট্রিক আনলক ব্যবহার করতে উপরের PIN লকটি চালু করুন।</string>
+    <string name="biometric_hint_unavailable">এই ফোনে কোনো ফিঙ্গারপ্রিন্ট বা ফেস এনরোল করা নেই। বায়োমেট্রিক আনলক ব্যবহার করতে আগে ফোনের সিস্টেম সেটিংসে ফিঙ্গারপ্রিন্ট/ফেস এনরোল করুন।</string>
+    <string name="biometric_btn">ফিঙ্গারপ্রিন্ট / ফেস ব্যবহার করুন</string>
+    <string name="biometric_prompt_title">SaifCulus আনলক করুন</string>
+    <string name="biometric_use_pin">PIN ব্যবহার করুন</string>
+    <string name="biometric_failed">বায়োমেট্রিক যাচাই ব্যর্থ হয়েছে — PIN ব্যবহার করুন, অথবা আবার চেষ্টা করতে বায়োমেট্রিক বাটনে চাপ দিন</string>
+    <string name="lock_title">SaifCulus লক করা আছে</string>
+    <string name="lock_subtitle">চালিয়ে যেতে আপনার PIN দিন</string>
+    <string name="lock_wrong_pin">ভুল PIN, আবার চেষ্টা করুন</string>
+    <string name="lock_unlock">আনলক</string>
+    <string name="lock_backspace">ডিজিট মুছুন</string>
+
+    <!-- File backup & restore (3.2.7) -->
+    <string name="backup_section_title">ব্যাকআপ ও রিস্টোর</string>
+    <string name="backup_create">ফাইলে ব্যাকআপ</string>
+    <string name="backup_create_desc">সব হিসাব, ক্যাটাগরি ও বাজেট একটি ফাইলে সংরক্ষণ করুন</string>
+    <string name="backup_restore">ফাইল থেকে রিস্টোর</string>
+    <string name="backup_restore_desc">ব্যাকআপ ফাইল থেকে হিসাব ফিরিয়ে আনুন</string>
+    <string name="backup_done">ব্যাকআপ সংরক্ষিত হয়েছে</string>
+    <string name="backup_failed">ব্যাকআপ ব্যর্থ হয়েছে</string>
+    <string name="backup_restore_done_title">রিস্টোর সম্পন্ন</string>
+    <string name="backup_restore_done_message">%1$dটি লেনদেন ও %2$dটি নতুন ক্যাটাগরি রিস্টোর হয়েছে। রিস্টোর করা হিসাব পরের সিঙ্কে ক্লাউডে যাবে।</string>
+    <string name="backup_restore_failed_title">রিস্টোর করা যায়নি</string>
+    <string name="backup_restore_failed_message">এই ফাইলটি বৈধ SaifCulus ব্যাকআপ নয়। কিছুই পরিবর্তন হয়নি।</string>
+
+    <!-- In-app update check (3.2.7) -->
+    <string name="update_title">নতুন আপডেট এসেছে</string>
+    <string name="update_message">SaifCulus-এর নতুন সংস্করণ (%1$s) পাওয়া যাচ্ছে। সর্বশেষ ফিচার ও সংশোধন পেতে আমাদের ওয়েবসাইট থেকে ডাউনলোড করুন।</string>
+    <string name="update_download">ডাউনলোড</string>
+    <string name="update_later">পরে</string>
+
     <!-- Default categories -->
     <string-array name="categories_income">
         <item>বেতন</item>
