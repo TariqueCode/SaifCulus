@@ -10,6 +10,6 @@
         <solid android:color="#00000000" />
         <stroke
             android:width="1.5dp"
-            android:color="#F4C83D" />
+            android:color="?attr/colorTertiary" />
     </shape>
 </inset>
