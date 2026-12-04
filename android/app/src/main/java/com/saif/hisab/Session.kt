@@ -68,6 +68,8 @@ object Session {
     const val COLOR_YELLOW = 4
     const val COLOR_PINK = 5
     const val COLOR_PURPLE = 6
+    /** Glass (v3.2.14): translucent aqua "water" theme. */
+    const val COLOR_GLASS = 7
 
     private lateinit var prefs: SharedPreferences
 
@@ -213,9 +215,9 @@ object Session {
 
     // ---------- Color theme ----------
 
-    /** One of COLOR_EMERALD … COLOR_PURPLE. Default: COLOR_EMERALD (the
-     *  brand theme, shown in the picker as "SaifCulus"; the constant name is
-     *  kept so saved preferences keep working). */
+    /** One of COLOR_EMERALD … COLOR_GLASS. Default: COLOR_EMERALD (the
+     *  azure brand theme, shown in the picker as "Blue" since 3.2.14; the
+     *  constant name is kept so saved preferences keep working). */
     fun colorTheme(): Int = prefs.getInt(KEY_COLOR_THEME, COLOR_EMERALD)
 
     fun setColorTheme(color: Int) {
