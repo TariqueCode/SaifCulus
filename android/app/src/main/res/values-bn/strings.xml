@@ -83,13 +83,14 @@
 
     <!-- Color themes -->
     <string name="theme_color_label">থিমের রং</string>
-    <string name="theme_emerald">SaifCulus</string>
+    <string name="theme_emerald">নীল</string>
     <string name="theme_red">লাল</string>
     <string name="theme_blue">টিল</string>
     <string name="theme_green">সবুজ</string>
     <string name="theme_yellow">হলুদ</string>
     <string name="theme_pink">গোলাপী</string>
     <string name="theme_purple">বেগুনী</string>
+    <string name="theme_glass">গ্লাস</string>
 
     <!-- Add / edit transaction -->
     <string name="add_title">নতুন লেনদেন</string>
