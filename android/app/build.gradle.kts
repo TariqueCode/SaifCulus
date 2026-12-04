@@ -4,16 +4,28 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Official-build flag: true exactly when the owner keystore is supplied via
+// env (the same condition the signing config below uses). CI builds with the
+// Tarique keystore get OFFICIAL_BUILD=true and enforce the in-app signature
+// self-check; local/fallback builds keep the debug signature and skip it, so
+// a test build can never be bricked by the check.
+val officialBuild = !System.getenv("KEYSTORE_PATH").isNullOrBlank()
+
 android {
     namespace = "com.saif.hisab"
     compileSdk = 34
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.saif.hisab"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "3.2.6"
+        versionCode = 12
+        versionName = "3.2.7"
+        buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
     // Owner signing: CI supplies the Tarique keystore via env vars
@@ -62,6 +74,7 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("androidx.biometric:biometric:1.1.0")
 
     // Offline-first local database (Room) + coroutines.
     implementation("androidx.room:room-runtime:2.6.1")
