@@ -288,4 +288,26 @@
         <item>Education</item>
         <item>Other expense</item>
     </string-array>
+    <!-- Recurring transactions + daily reminder + month comparison (v3.2.10) -->
+    <string name="recurring_title">Recurring transactions</string>
+    <string name="recurring_desc">Monthly salary, house rent and other regular entries — added automatically every month on the day you choose.</string>
+    <string name="recurring_day_label">Day of the month</string>
+    <string name="recurring_add_rule">Add rule</string>
+    <string name="recurring_your_rules">Your rules</string>
+    <string name="recurring_empty">No recurring rules yet. Add one above.</string>
+    <string name="recurring_rule_added">Recurring rule added</string>
+    <string name="recurring_rule_deleted">Recurring rule deleted</string>
+    <string name="recurring_delete_title">Delete this rule?</string>
+    <string name="recurring_delete_message">No more entries will be added automatically. Entries already added stay as they are.</string>
+    <string name="recurring_every_month">Every month on day %1$d</string>
+    <string name="reminder_title">Daily reminder</string>
+    <string name="reminder_desc">A gentle reminder every evening at 8 PM to note today's income and expenses.</string>
+    <string name="reminder_permission_denied">Notification permission is off, so the reminder cannot be shown.</string>
+    <string name="reminder_notif_title">SaifCulus — today's accounts</string>
+    <string name="reminder_notif_text">Take a moment to note today's income and expenses.</string>
+    <string name="reminder_channel">Daily reminder</string>
+    <string name="compare_title">Compared with last month</string>
+    <string name="compare_line">%1$s: %2$s (%3$s)</string>
+    <string name="compare_new">new</string>
+    <string name="compare_vs_last">vs last month</string>
 </resources>
