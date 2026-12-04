@@ -52,7 +52,7 @@
 
     <!-- One numbered policy paragraph on the About screen (all but the last
          carry a bottom margin so the list breathes). -->
-    <style name="TextAppearance.SaifCulus.PolicyItem">
+    <style name="TextAppearance.SaifCulus.PolicyItem" parent="TextAppearance.AppCompat">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">12dp</item>
