@@ -37,6 +37,18 @@ object Session {
     private const val KEY_COLOR_THEME = "color_theme"
     private const val KEY_BUDGET = "monthly_budget"
 
+    // PIN app lock: only a salted SHA-256 hash of the PIN is ever stored,
+    // together with its random salt and the on/off flag — never the PIN.
+    private const val KEY_PIN_SALT = "pin_salt"
+    private const val KEY_PIN_HASH = "pin_hash"
+    private const val KEY_PIN_ENABLED = "pin_enabled"
+    private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
+
+    // In-app update check: last check timestamp + the version code the
+    // user already dismissed (so each version is offered at most once).
+    private const val KEY_UPDATE_LAST_CHECK = "update_last_check"
+    private const val KEY_UPDATE_DISMISSED = "update_dismissed_code"
+
     const val LANG_BN = "bn"
     const val LANG_EN = "en"
 
@@ -216,5 +228,94 @@ object Session {
 
     fun setBudget(amount: Double) {
         prefs.edit().putFloat(KEY_BUDGET, amount.toFloat()).apply()
+    }
+
+    // ---------- PIN app lock ----------
+
+    /** True once a PIN has been set (a salted hash exists). */
+    fun hasPin(): Boolean = !prefs.getString(KEY_PIN_HASH, null).isNullOrEmpty()
+
+    /** Whether the app-lock feature is switched on. */
+    fun pinEnabled(): Boolean = prefs.getBoolean(KEY_PIN_ENABLED, false)
+
+    fun setPinEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PIN_ENABLED, enabled).apply()
+    }
+
+    /**
+     * Stores a new PIN as a salted SHA-256 hash: a fresh 16-byte random
+     * salt per PIN, hash = SHA-256(salt ‖ PIN). The PIN itself is never
+     * persisted anywhere.
+     */
+    fun setPin(pin: String) {
+        val salt = ByteArray(16)
+        java.security.SecureRandom().nextBytes(salt)
+        prefs.edit()
+            .putString(KEY_PIN_SALT, android.util.Base64.encodeToString(salt, android.util.Base64.NO_WRAP))
+            .putString(KEY_PIN_HASH, hashPin(salt, pin))
+            .apply()
+    }
+
+    /** Constant-shape verification: recomputes the salted hash and compares. */
+    fun verifyPin(pin: String): Boolean {
+        val saltB64 = prefs.getString(KEY_PIN_SALT, null) ?: return false
+        val expected = prefs.getString(KEY_PIN_HASH, null) ?: return false
+        val salt = try {
+            android.util.Base64.decode(saltB64, android.util.Base64.NO_WRAP)
+        } catch (e: Exception) {
+            return false
+        }
+        val actual = hashPin(salt, pin)
+        return java.security.MessageDigest.isEqual(
+            actual.toByteArray(Charsets.UTF_8),
+            expected.toByteArray(Charsets.UTF_8)
+        )
+    }
+
+    /** Removes the PIN entirely (hash, salt and the enabled flag). */
+    fun clearPin() {
+        prefs.edit()
+            .remove(KEY_PIN_SALT)
+            .remove(KEY_PIN_HASH)
+            .remove(KEY_PIN_ENABLED)
+            .remove(KEY_BIOMETRIC_ENABLED)
+            .apply()
+    }
+
+    // ---------- Biometric unlock (companion to the PIN lock) ----------
+
+    /**
+     * Whether fingerprint/face unlock is offered on the lock screen. Only
+     * meaningful while the PIN lock is on; stored separately so the user's
+     * preference survives PIN changes. Prompt-only authentication is used
+     * (no KeyStore binding), so this flag is all the state there is.
+     */
+    fun biometricEnabled(): Boolean = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false)
+
+    fun setBiometricEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply()
+    }
+
+    private fun hashPin(salt: ByteArray, pin: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        digest.update(salt)
+        val hash = digest.digest(pin.toByteArray(Charsets.UTF_8))
+        return hash.joinToString("") { "%02x".format(it) }
+    }
+
+    // ---------- In-app update check ----------
+
+    /** Wall-clock time of the last update check (0 = never). */
+    fun lastUpdateCheck(): Long = prefs.getLong(KEY_UPDATE_LAST_CHECK, 0L)
+
+    fun setLastUpdateCheck(timeMs: Long) {
+        prefs.edit().putLong(KEY_UPDATE_LAST_CHECK, timeMs).apply()
+    }
+
+    /** Version code whose update offer the user already dismissed (0 = none). */
+    fun dismissedUpdateCode(): Int = prefs.getInt(KEY_UPDATE_DISMISSED, 0)
+
+    fun setDismissedUpdateCode(code: Int) {
+        prefs.edit().putInt(KEY_UPDATE_DISMISSED, code).apply()
     }
 }
