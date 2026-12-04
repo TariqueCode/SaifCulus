@@ -301,10 +301,10 @@
     <string name="recurring_delete_message">No more entries will be added automatically. Entries already added stay as they are.</string>
     <string name="recurring_every_month">Every month on day %1$d</string>
     <string name="reminder_title">Daily reminder</string>
-    <string name="reminder_desc">A gentle reminder every evening at 8 PM to note today's income and expenses.</string>
+    <string name="reminder_desc">A gentle reminder every evening at 8 PM to note today\'s income and expenses.</string>
     <string name="reminder_permission_denied">Notification permission is off, so the reminder cannot be shown.</string>
-    <string name="reminder_notif_title">SaifCulus — today's accounts</string>
-    <string name="reminder_notif_text">Take a moment to note today's income and expenses.</string>
+    <string name="reminder_notif_title">SaifCulus — today\'s accounts</string>
+    <string name="reminder_notif_text">Take a moment to note today\'s income and expenses.</string>
     <string name="reminder_channel">Daily reminder</string>
     <string name="compare_title">Compared with last month</string>
     <string name="compare_line">%1$s: %2$s (%3$s)</string>
