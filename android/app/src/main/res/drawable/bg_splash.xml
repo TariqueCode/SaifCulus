@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Welcome/splash background: fixed brand gradient (deep navy), the same
-     in light and dark mode. -->
+<!-- Splash background: pure black, matching the owner-supplied logo
+     artwork's own background so the logo blends seamlessly. Same in
+     light and dark mode. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:endColor="#0B2A5B"
-        android:startColor="#071633"
-        android:type="linear" />
+    <solid android:color="#000000" />
 </shape>
