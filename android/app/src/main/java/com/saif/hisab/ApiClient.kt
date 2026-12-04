@@ -104,12 +104,65 @@ object ApiClient {
         post("change_password.php", body, token, cb)
     }
 
+    /**
+     * GET version.php — the in-app update check. Expected shape:
+     * {code: int, name: string, url: string}. The endpoint is deployed
+     * separately and does not exist yet on the server, so EVERY failure
+     * (offline, 404, malformed body) is reported as a null JSON — the
+     * caller stays completely silent in that case.
+     */
+    fun checkVersion(cb: (JSONObject?) -> Unit) {
+        val request = Request.Builder()
+            .url(API_BASE + "version.php")
+            .get()
+            .applyClientHeaders()
+            .build()
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                cb(null)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val text = response.body?.string()
+                if (!response.isSuccessful || text.isNullOrEmpty()) {
+                    cb(null)
+                    return
+                }
+                cb(
+                    try {
+                        JSONObject(text)
+                    } catch (e: Exception) {
+                        null
+                    }
+                )
+            }
+        })
+    }
+
     // ---------- internals ----------
+
+    /**
+     * Client identity headers sent on EVERY API request: the server can use
+     * X-App-Sig (the running app's own signing-certificate SHA-256, computed
+     * once by [SignatureGuard] and cached there) to refuse service to
+     * re-signed copies of the app.
+     */
+    private fun Request.Builder.applyClientHeaders(): Request.Builder {
+        header("X-Client", "android-app")
+        if (::appContext.isInitialized) {
+            val sig = SignatureGuard.signingCertSha256(appContext)
+            if (sig.isNotEmpty()) {
+                header("X-App-Sig", sig)
+            }
+        }
+        return this
+    }
 
     private fun get(path: String, token: String?, cb: ApiCallback) {
         val builder = Request.Builder()
             .url(API_BASE + path)
             .get()
+            .applyClientHeaders()
         if (!token.isNullOrEmpty()) {
             builder.header("Authorization", "Bearer $token")
         }
@@ -120,6 +173,7 @@ object ApiClient {
         val builder = Request.Builder()
             .url(API_BASE + path)
             .post(body.toString().toRequestBody(jsonMediaType))
+            .applyClientHeaders()
         if (!token.isNullOrEmpty()) {
             builder.header("Authorization", "Bearer $token")
         }
