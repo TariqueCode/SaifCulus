@@ -39,12 +39,10 @@
                 android:paddingBottom="5dp">
 
                 <ImageView
-                    android:layout_width="112dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="30dp"
-                    android:background="@drawable/bg_logo_panel"
+                    android:adjustViewBounds="true"
                     android:contentDescription="@string/cd_logo"
-                    android:padding="2dp"
-                    android:scaleType="centerCrop"
                     android:src="@drawable/logo_topbar" />
             </LinearLayout>
 
@@ -1481,12 +1479,10 @@
                     android:paddingBottom="9dp">
 
                     <ImageView
-                        android:layout_width="204dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="54dp"
-                        android:background="@drawable/bg_logo_panel"
+                        android:adjustViewBounds="true"
                         android:contentDescription="@string/cd_logo"
-                        android:padding="3dp"
-                        android:scaleType="centerCrop"
                         android:src="@drawable/logo_wide" />
                 </LinearLayout>
 
