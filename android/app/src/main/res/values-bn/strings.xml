@@ -288,4 +288,26 @@
         <item>শিক্ষা</item>
         <item>অন্যান্য খরচ</item>
     </string-array>
+    <!-- Recurring transactions + daily reminder + month comparison (v3.2.10) -->
+    <string name="recurring_title">পুনরাবৃত্ত লেনদেন</string>
+    <string name="recurring_desc">মাসিক বেতন, বাসা ভাড়া ও অন্যান্য নিয়মিত হিসাব — আপনার বেছে দেওয়া তারিখে প্রতি মাসে নিজে নিজে যোগ হবে।</string>
+    <string name="recurring_day_label">মাসের তারিখ</string>
+    <string name="recurring_add_rule">নিয়ম যোগ করুন</string>
+    <string name="recurring_your_rules">আপনার নিয়মগুলো</string>
+    <string name="recurring_empty">এখনো কোনো পুনরাবৃত্ত নিয়ম নেই। উপরে একটি যোগ করুন।</string>
+    <string name="recurring_rule_added">পুনরাবৃত্ত নিয়ম যোগ হয়েছে</string>
+    <string name="recurring_rule_deleted">পুনরাবৃত্ত নিয়ম মুছে ফেলা হয়েছে</string>
+    <string name="recurring_delete_title">নিয়মটি মুছবেন?</string>
+    <string name="recurring_delete_message">ভবিষ্যতে আর নিজে নিজে হিসাব যোগ হবে না। আগের যোগ হওয়া হিসাবগুলো যেমন আছে তেমনই থাকবে।</string>
+    <string name="recurring_every_month">প্রতি মাসের %1$d তারিখে</string>
+    <string name="reminder_title">প্রতিদিনের রিমাইন্ডার</string>
+    <string name="reminder_desc">প্রতিদিন সন্ধ্যা ৮টায় আজকের আয়-ব্যয় লিখতে মনে করিয়ে দেবে।</string>
+    <string name="reminder_permission_denied">নোটিফিকেশনের অনুমতি বন্ধ আছে, তাই রিমাইন্ডার দেখানো যাবে না।</string>
+    <string name="reminder_notif_title">SaifCulus — আজকের হিসাব</string>
+    <string name="reminder_notif_text">একটু সময় নিয়ে আজকের আয়-ব্যয় লিখে রাখুন।</string>
+    <string name="reminder_channel">প্রতিদিনের রিমাইন্ডার</string>
+    <string name="compare_title">গত মাসের সাথে তুলনা</string>
+    <string name="compare_line">%1$s: %2$s (%3$s)</string>
+    <string name="compare_new">নতুন</string>
+    <string name="compare_vs_last">গত মাসের তুলনায়</string>
 </resources>
