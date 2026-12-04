@@ -18,6 +18,20 @@ abstract class BaseActivity : AppCompatActivity() {
         get() = (application as HisabApp).repository
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Anti-tamper guard (official builds only): a copy with a wrong
+        // signature never reaches any real screen — everything funnels to
+        // the block screen. TamperActivity itself is exempt (it IS the
+        // block screen), and the guard is inert in fallback/debug builds.
+        if (this !is TamperActivity && SignatureGuard.isBlocked()) {
+            startActivity(
+                android.content.Intent(this, TamperActivity::class.java)
+                    .addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    )
+            )
+            finish()
+        }
         setTheme(themeStyleRes(Session.colorTheme(), Session.isBengali()))
         super.onCreate(savedInstanceState)
     }
