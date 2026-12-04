@@ -41,6 +41,26 @@
         <item name="strokeColor">@color/outline</item>
     </style>
 
+    <!-- PIN-lock keypad key: a large, quiet tonal button with a big digit. -->
+    <style name="Widget.SaifCulus.PinKey" parent="@style/Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">76dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:layout_margin">5dp</item>
+        <item name="android:textSize">24sp</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <!-- One numbered policy paragraph on the About screen (all but the last
+         carry a bottom margin so the list breathes). -->
+    <style name="TextAppearance.SaifCulus.PolicyItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
     <!-- TextView style used only by the Bengali theme: everything renders in Purno. -->
     <style name="TextViewStyle.SaifCulus.Bn" parent="@style/Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/purno_family</item>
