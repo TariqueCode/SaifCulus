@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [TransactionEntity::class, CategoryEntity::class],
-    version = 2,
+    entities = [TransactionEntity::class, CategoryEntity::class, RecurringEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class HisabDatabase : RoomDatabase() {
@@ -17,6 +17,8 @@ abstract class HisabDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
 
     abstract fun categoryDao(): CategoryDao
+
+    abstract fun recurringDao(): RecurringDao
 
     companion object {
         @Volatile
@@ -41,13 +43,33 @@ abstract class HisabDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v2 -> v3: adds the recurring-rules table (monthly auto-entries).
+         * Existing data is untouched.
+         */
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `recurring` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`type` TEXT NOT NULL, " +
+                        "`amount` REAL NOT NULL, " +
+                        "`category` TEXT NOT NULL, " +
+                        "`note` TEXT, " +
+                        "`dayOfMonth` INTEGER NOT NULL, " +
+                        "`active` INTEGER NOT NULL, " +
+                        "`lastRunMonth` TEXT)"
+                )
+            }
+        }
+
         fun getInstance(context: Context): HisabDatabase {
             return instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     HisabDatabase::class.java,
                     "saifculus.db"
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
             }
         }
     }
