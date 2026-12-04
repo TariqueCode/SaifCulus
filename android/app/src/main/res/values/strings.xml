@@ -200,6 +200,77 @@
     <string name="error_bad_response">Could not understand the server response</string>
     <string name="error_unknown">Something went wrong</string>
 
+    <!-- About (3.2.7) -->
+    <string name="about_title">About</string>
+    <string name="about_intro">SaifCulus is your simple daily income &amp; expense tracker. Add entries in seconds, see where your money goes, and keep everything on your own device — the app works fully offline, with optional cloud backup when you sign in.</string>
+    <string name="about_developer_title">DEVELOPER</string>
+    <string name="dev_name">Saif Al-Islam</string>
+    <string name="dev_title">Full-Stack Software Engineer &amp; Digital Solutions Developer</string>
+    <string name="dev_facts">Specialty: Digital Solutions &amp; Systems\nBased in: Bangladesh\nWork mode: Remote / Worldwide\nFocus: Web • Software • APIs • Automation\nCommunication: English • বাংলা</string>
+    <string name="dev_bio">I\'m Saif Al-Islam, a Bangladesh-based Full-Stack Software Engineer &amp; Digital Solutions Developer. I work across interfaces, application logic, databases, APIs, automation and deployment — bringing the different layers together into one coherent solution.</string>
+    <string name="dev_website_btn">Developer Website</string>
+    <string name="about_policy_title">Usage Rules &amp; Policy</string>
+    <string name="policy_1">1. Purpose — SaifCulus is a personal record keeper for your daily income and expenses. No real money is moved, stored or processed in the app; it only keeps the records you enter.</string>
+    <string name="policy_2">2. Offline &amp; guest use — The app works fully without an account. In guest mode, your records live only on your device and are never uploaded anywhere.</string>
+    <string name="policy_3">3. Account &amp; cloud sync — With an account, your records are backed up to the cloud and synced, so signing in restores them on any device. Keeping your username and password secret is your own responsibility.</string>
+    <string name="policy_4">4. Privacy — Only the accounting data you enter is stored. Your data is never sold, and it is never shared with third parties.</string>
+    <string name="policy_5">5. Your records, your responsibility — The accuracy of every entry is your own responsibility. For important records, sync regularly and keep your own backup using the CSV/PDF export or a backup file.</string>
+    <string name="policy_6">6. Fair use — Please use the app honestly: do not try to access anyone else\'s account, and do not misuse the service in any way.</string>
+    <string name="policy_7">7. Changes to these rules — If these rules ever change, the updated version of the app will carry the new text here, and continuing to use the app means you accept the updated rules.</string>
+
+    <!-- Anti-tamper block (3.2.7) -->
+    <string name="tamper_title">Unofficial copy</string>
+    <string name="tamper_message">This copy of SaifCulus is not official. Its signature does not match the developer\'s key, so the app cannot run. Please download the official app from our website.</string>
+    <string name="tamper_download">Download from our website</string>
+    <string name="btn_close">Close</string>
+
+    <!-- PIN app lock (3.2.7) -->
+    <string name="app_lock_title">App lock</string>
+    <string name="app_lock_desc">Protect the app with a 4–6 digit PIN. The PIN is asked when the app starts, and again after the app has been in the background for more than 5 minutes. If you forget your PIN, the only way back in is to clear the app data — so choose a PIN you will remember.</string>
+    <string name="app_lock_enable">Use PIN lock</string>
+    <string name="app_lock_on">On — a PIN is set</string>
+    <string name="app_lock_off">Off</string>
+    <string name="app_lock_change">Change PIN</string>
+    <string name="app_lock_disable_title">Turn off app lock</string>
+    <string name="pin_set_title">Set your PIN</string>
+    <string name="pin_new_hint">New PIN (4–6 digits)</string>
+    <string name="pin_confirm_hint">Confirm PIN</string>
+    <string name="pin_current_hint">Current PIN</string>
+    <string name="pin_invalid_format">Please enter a PIN of 4–6 digits</string>
+    <string name="pin_mismatch">The two PINs do not match</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="biometric_unlock">Biometric unlock</string>
+    <string name="biometric_hint_need_pin">Turn on the PIN lock above to use biometric unlock.</string>
+    <string name="biometric_hint_unavailable">No fingerprint or face is enrolled on this phone. Enroll one in the phone\'s system Settings first to use biometric unlock.</string>
+    <string name="biometric_btn">Use fingerprint / face</string>
+    <string name="biometric_prompt_title">Unlock SaifCulus</string>
+    <string name="biometric_use_pin">Use PIN</string>
+    <string name="biometric_failed">Biometric check failed — use your PIN, or tap the biometric button to try again</string>
+    <string name="lock_title">SaifCulus is locked</string>
+    <string name="lock_subtitle">Enter your PIN to continue</string>
+    <string name="lock_wrong_pin">Wrong PIN, please try again</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_backspace">Delete digit</string>
+
+    <!-- File backup & restore (3.2.7) -->
+    <string name="backup_section_title">Backup &amp; restore</string>
+    <string name="backup_create">Backup to file</string>
+    <string name="backup_create_desc">Save all records, categories and budget as one file</string>
+    <string name="backup_restore">Restore from file</string>
+    <string name="backup_restore_desc">Merge a backup file back into the app</string>
+    <string name="backup_done">Backup saved</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="backup_restore_done_title">Restore complete</string>
+    <string name="backup_restore_done_message">Restored %1$d transactions and %2$d new categories. Restored records will sync to the cloud on the next sync.</string>
+    <string name="backup_restore_failed_title">Could not restore</string>
+    <string name="backup_restore_failed_message">This file is not a valid SaifCulus backup. Nothing was changed.</string>
+
+    <!-- In-app update check (3.2.7) -->
+    <string name="update_title">Update available</string>
+    <string name="update_message">A new version of SaifCulus is available (%1$s). Download it from our website to get the latest features and fixes.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+
     <!-- Default categories -->
     <string-array name="categories_income">
         <item>Salary</item>
