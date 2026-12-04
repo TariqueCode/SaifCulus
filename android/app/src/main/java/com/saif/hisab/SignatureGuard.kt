@@ -15,6 +15,12 @@ import java.security.MessageDigest
  * stripped, replaced or faked fails the check and is blocked by
  * [TamperActivity] before any UI or data work happens.
  *
+ * The certificate is read from the APK FILE itself (see [ApkSign]) rather
+ * than from PackageManager: signature-killer tools (MT/NP Manager, Lucky
+ * Patcher) spoof PackageManager's answer, but they cannot change the
+ * certificate bytes physically stored in the file. PackageManager is only
+ * a fallback for when the file cannot be parsed at all.
+ *
  * Fallback/debug builds skip the check entirely (isBlocked stays false), so
  * our own unsigned-CI test builds are never bricked.
  */
@@ -40,7 +46,10 @@ object SignatureGuard {
      */
     fun signingCertSha256(context: Context): String {
         cachedCertSha256?.let { return it }
-        val result = computeCertSha256(context)
+        // The APK file is the ground truth (signature killers spoof
+        // PackageManager, not the file); PackageManager is the fallback.
+        val result = ApkSign.apkCertSha256(context)?.takeIf { it.isNotEmpty() }
+            ?: computeCertSha256(context)
         cachedCertSha256 = result
         return result
     }
