@@ -48,6 +48,7 @@ object Session {
     // user already dismissed (so each version is offered at most once).
     private const val KEY_UPDATE_LAST_CHECK = "update_last_check"
     private const val KEY_UPDATE_DISMISSED = "update_dismissed_code"
+    private const val KEY_REMINDER_ENABLED = "reminder_enabled"
 
     const val LANG_BN = "bn"
     const val LANG_EN = "en"
@@ -291,6 +292,14 @@ object Session {
      * (no KeyStore binding), so this flag is all the state there is.
      */
     fun biometricEnabled(): Boolean = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false)
+
+    // ---------- Daily reminder (v3.2.10) ----------
+
+    fun reminderEnabled(): Boolean = prefs.getBoolean(KEY_REMINDER_ENABLED, false)
+
+    fun setReminderEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_REMINDER_ENABLED, enabled).apply()
+    }
 
     fun setBiometricEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply()
