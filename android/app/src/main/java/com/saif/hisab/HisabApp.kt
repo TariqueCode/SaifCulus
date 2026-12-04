@@ -17,6 +17,16 @@ class HisabApp : Application() {
         Session.init(this)
         ApiClient.init(this)
 
+        // Anti-tamper signature self-check. Inert unless this is an
+        // official (owner-keystore) build; when it fails, SplashActivity
+        // and BaseActivity funnel everything to TamperActivity before any
+        // UI or data work happens.
+        SignatureGuard.evaluate(this)
+
+        // PIN app lock bookkeeping: remember when the app goes fully to
+        // the background, and re-lock on return after the grace period.
+        registerActivityLifecycleCallbacks(AppLockCallbacks)
+
         val db = HisabDatabase.getInstance(this)
         repository = HisabRepository(db.transactionDao(), db.categoryDao())
 
@@ -112,4 +122,62 @@ class HisabApp : Application() {
             else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
     }
+}
+
+/**
+ * Tracks whole-app foreground/background transitions for the PIN lock.
+ *
+ * When the last visible activity stops, the background timestamp is set.
+ * When the first activity starts again: if the app spent longer than
+ * [AppLock.RELOCK_AFTER_MS] away, the process re-locks and the starting
+ * activity immediately hands over to LockActivity (resume mode). A lock
+ * that was never completed (user backed out of the lock screen) also
+ * re-launches on the next foreground start, however soon — the timestamp
+ * is consumed exactly once either way.
+ */
+private object AppLockCallbacks : Application.ActivityLifecycleCallbacks {
+
+    private var startedCount = 0
+
+    override fun onActivityStarted(activity: android.app.Activity) {
+        startedCount++
+        if (activity is LockActivity || activity is TamperActivity) return
+        val wentBackgroundAt = AppLock.backgroundedAt
+        if (wentBackgroundAt <= 0L) return
+        AppLock.backgroundedAt = 0L
+        if (SignatureGuard.isBlocked()) return
+        val elapsed = System.currentTimeMillis() - wentBackgroundAt
+        if (elapsed > AppLock.RELOCK_AFTER_MS) {
+            AppLock.onLocked()
+        }
+        if (AppLock.isLocked() && !AppLock.lockLaunchInFlight) {
+            AppLock.lockLaunchInFlight = true
+            activity.startActivity(
+                android.content.Intent(activity, LockActivity::class.java)
+                    .putExtra(LockActivity.EXTRA_RESUME, true)
+            )
+        }
+    }
+
+    override fun onActivityStopped(activity: android.app.Activity) {
+        startedCount--
+        if (startedCount <= 0) {
+            startedCount = 0
+            AppLock.backgroundedAt = System.currentTimeMillis()
+        }
+    }
+
+    override fun onActivityCreated(
+        activity: android.app.Activity,
+        savedInstanceState: android.os.Bundle?
+    ) = Unit
+
+    override fun onActivityResumed(activity: android.app.Activity) = Unit
+    override fun onActivityPaused(activity: android.app.Activity) = Unit
+    override fun onActivitySaveInstanceState(
+        activity: android.app.Activity,
+        outState: android.os.Bundle
+    ) = Unit
+
+    override fun onActivityDestroyed(activity: android.app.Activity) = Unit
 }
