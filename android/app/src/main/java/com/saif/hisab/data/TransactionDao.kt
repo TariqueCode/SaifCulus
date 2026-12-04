@@ -99,6 +99,12 @@ interface TransactionDao {
     )
     suspend fun getMonthTransactionsOnce(start: String, end: String): List<TransactionEntity>
 
+    // ---------- Backup ----------
+
+    /** Every row, including soft-deleted tombstones (file backup export). */
+    @Query("SELECT * FROM transactions ORDER BY localId ASC")
+    suspend fun getAllForBackup(): List<TransactionEntity>
+
     // ---------- Sync ----------
 
     @Query("SELECT * FROM transactions WHERE dirty = 1")
