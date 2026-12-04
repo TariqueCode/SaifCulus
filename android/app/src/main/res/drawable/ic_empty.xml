@@ -5,9 +5,9 @@
     android:viewportHeight="24">
     <!-- Empty-state illustration: rising bar chart over a baseline, with a coin. -->
     <path
-        android:fillColor="#4C7C68"
+        android:fillColor="?attr/colorSecondary"
         android:pathData="M6.5,13.5h2.6v5.5h-2.6zM10.7,9.5h2.6v9.5h-2.6zM14.9,11.5h2.6v7.5h-2.6zM4.5,19.8h15v1.7h-15z" />
     <path
-        android:fillColor="#0B6E4F"
+        android:fillColor="?attr/colorPrimary"
         android:pathData="M17.6,2.6c1.9,0 3.4,1.5 3.4,3.4s-1.5,3.4 -3.4,3.4 -3.4,-1.5 -3.4,-3.4 1.5,-3.4 3.4,-3.4zM17.6,4.1c-1,0 -1.9,0.8 -1.9,1.9s0.8,1.9 1.9,1.9 1.9,-0.8 1.9,-1.9 -0.8,-1.9 -1.9,-1.9z" />
 </vector>
