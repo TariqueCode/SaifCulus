@@ -12,6 +12,10 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY type ASC, name ASC")
     fun observeAll(): Flow<List<CategoryEntity>>
 
+    /** One-shot read of all custom categories (file backup export/restore). */
+    @Query("SELECT * FROM categories ORDER BY type ASC, name ASC")
+    suspend fun getAllOnce(): List<CategoryEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: CategoryEntity): Long
 
