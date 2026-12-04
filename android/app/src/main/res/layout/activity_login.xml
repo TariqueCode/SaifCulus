@@ -72,9 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:adjustViewBounds="true"
-            android:background="@drawable/bg_logo_panel"
             android:contentDescription="@string/cd_logo"
-            android:padding="5dp"
             android:src="@drawable/logo_splash" />
 
         <!-- No app-name TextView here: the logo_splash image already carries
