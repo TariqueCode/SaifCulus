@@ -16,6 +16,7 @@ class HisabApp : Application() {
         super.onCreate()
         Session.init(this)
         ApiClient.init(this)
+        DailyReminder.createChannel(this)
 
         // Anti-tamper signature self-check. Inert unless this is an
         // official (owner-keystore) build; when it fails, SplashActivity
@@ -28,7 +29,7 @@ class HisabApp : Application() {
         registerActivityLifecycleCallbacks(AppLockCallbacks)
 
         val db = HisabDatabase.getInstance(this)
-        repository = HisabRepository(db.transactionDao(), db.categoryDao())
+        repository = HisabRepository(db.transactionDao(), db.categoryDao(), db.recurringDao())
 
         // Theme: default is "follow device"; the user's choice is applied here
         // and re-applied whenever they change it in the app.
