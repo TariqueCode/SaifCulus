@@ -98,6 +98,26 @@ class MainActivity : BaseActivity() {
     private lateinit var tvThemeName: TextView
     private lateinit var layoutSwatches: LinearLayout
     private lateinit var tvSettingsBudget: TextView
+    private lateinit var switchPinLock: com.google.android.material.switchmaterial.SwitchMaterial
+    private lateinit var tvPinStatus: TextView
+    private lateinit var rowPinChange: View
+    private lateinit var switchBiometric: com.google.android.material.switchmaterial.SwitchMaterial
+    private lateinit var tvBiometricHint: TextView
+
+    // File backup (Storage Access Framework): create-document for export,
+    // open-document for restore. Registered before onCreate, as required.
+    private val backupCreateLauncher =
+        registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            if (uri != null) writeBackupTo(uri)
+        }
+    private val backupOpenLauncher =
+        registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) restoreBackupFrom(uri)
+        }
 
     private val transactionAdapter = TransactionAdapter(
         onClick = { txn -> openEdit(txn) },
@@ -250,6 +270,21 @@ class MainActivity : BaseActivity() {
             bindTransactions(currentData)
         }
 
+        // Settings: PIN app lock + backup/restore + About
+        switchPinLock = findViewById(R.id.switchPinLock)
+        tvPinStatus = findViewById(R.id.tvPinStatus)
+        rowPinChange = findViewById(R.id.rowPinChange)
+        switchBiometric = findViewById(R.id.switchBiometric)
+        tvBiometricHint = findViewById(R.id.tvBiometricHint)
+        findViewById<View>(R.id.rowAbout).setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
+        findViewById<View>(R.id.rowBackup).setOnClickListener { startBackupExport() }
+        findViewById<View>(R.id.rowRestore).setOnClickListener {
+            backupOpenLauncher.launch(arrayOf("application/json"))
+        }
+        setupPinControls()
+
         setupSettingsControls()
         refreshAccountUI()
 
@@ -284,12 +319,18 @@ class MainActivity : BaseActivity() {
         if (Session.isLoggedIn()) {
             manualSync(showToast = false)
         }
+
+        // In-app update check (throttled to once per 24h, silent on failure).
+        maybeCheckForUpdate()
     }
 
     override fun onResume() {
         super.onResume()
         refreshAccountUI()
         refreshBudget()
+        // Biometric availability can change while away (enrolled in the
+        // phone's system settings): keep the toggle state honest.
+        refreshPinUI()
     }
 
     // ---------- Tabs ----------
@@ -697,6 +738,293 @@ class MainActivity : BaseActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    // ---------- PIN app lock (Settings) ----------
+
+    /** Guards the PIN switch listener against refreshPinUI's programmatic syncs. */
+    private var pinSwitchSyncing = false
+
+    private fun setupPinControls() {
+        refreshPinUI()
+        switchPinLock.setOnCheckedChangeListener { _, isChecked ->
+            if (pinSwitchSyncing) return@setOnCheckedChangeListener
+            if (isChecked) {
+                if (Session.hasPin()) {
+                    Session.setPinEnabled(true)
+                    // The owner is here, in Settings: this session is proven.
+                    AppLock.unlocked = true
+                    refreshPinUI()
+                } else {
+                    // No PIN yet: turning the lock on means setting one first.
+                    // refreshPinUI() (on cancel/failure) snaps the switch back.
+                    showSetPinDialog(enableAfter = true)
+                }
+            } else {
+                if (!Session.hasPin()) {
+                    Session.setPinEnabled(false)
+                    refreshPinUI()
+                } else {
+                    // Turning off requires proving knowledge of the current PIN.
+                    showVerifyPinDialog(titleRes = R.string.app_lock_disable_title) {
+                        Session.setPinEnabled(false)
+                        refreshPinUI()
+                    }
+                }
+            }
+        }
+        rowPinChange.setOnClickListener {
+            showVerifyPinDialog(titleRes = R.string.app_lock_change) {
+                showSetPinDialog(enableAfter = false)
+            }
+        }
+        switchBiometric.setOnCheckedChangeListener { _, isChecked ->
+            if (biometricSwitchSyncing) return@setOnCheckedChangeListener
+            Session.setBiometricEnabled(isChecked)
+            refreshBiometricUI()
+        }
+    }
+
+    /** Guards the biometric switch listener against programmatic syncs. */
+    private var biometricSwitchSyncing = false
+
+    /** True when this device can actually authenticate a fingerprint/face. */
+    private fun biometricsUsable(): Boolean {
+        val authenticators = androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+            androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+        return androidx.biometric.BiometricManager.from(this)
+            .canAuthenticate(authenticators) ==
+            androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    /**
+     * Biometric toggle availability: it only makes sense while the PIN lock
+     * is ON, and only when the phone has an enrolled fingerprint/face.
+     * Otherwise the switch is disabled and a short hint explains why.
+     */
+    private fun refreshBiometricUI() {
+        val pinOn = Session.pinEnabled() && Session.hasPin()
+        val usable = biometricsUsable()
+        biometricSwitchSyncing = true
+        switchBiometric.isChecked = pinOn && usable && Session.biometricEnabled()
+        biometricSwitchSyncing = false
+        switchBiometric.isEnabled = pinOn && usable
+        when {
+            !pinOn -> {
+                tvBiometricHint.setText(R.string.biometric_hint_need_pin)
+                tvBiometricHint.visibility = View.VISIBLE
+            }
+            !usable -> {
+                tvBiometricHint.setText(R.string.biometric_hint_unavailable)
+                tvBiometricHint.visibility = View.VISIBLE
+            }
+            else -> tvBiometricHint.visibility = View.GONE
+        }
+    }
+
+    private fun refreshPinUI() {
+        val enabled = Session.pinEnabled() && Session.hasPin()
+        pinSwitchSyncing = true
+        switchPinLock.isChecked = enabled
+        pinSwitchSyncing = false
+        tvPinStatus.text = getString(
+            if (enabled) R.string.app_lock_on else R.string.app_lock_off
+        )
+        rowPinChange.visibility = if (Session.hasPin()) View.VISIBLE else View.GONE
+        refreshBiometricUI()
+    }
+
+    /** Builds a vertical stack of numeric PIN fields inside a padded container. */
+    private fun pinFieldContainer(vararg fields: EditText): FrameLayout {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        for ((index, field) in fields.withIndex()) {
+            field.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { if (index > 0) topMargin = dp(10) }
+            column.addView(field)
+        }
+        return FrameLayout(this).apply {
+            setPadding(padding, padding / 2, padding, 0)
+            addView(column)
+        }
+    }
+
+    private fun newPinField(hintRes: Int): EditText = EditText(this).apply {
+        hint = getString(hintRes)
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        setSingleLine(true)
+    }
+
+    private fun isValidPinFormat(pin: String): Boolean =
+        pin.length in 4..6 && pin.all { it.isDigit() }
+
+    /** Set-a-new-PIN dialog (enter + confirm). Used for first setup and change. */
+    private fun showSetPinDialog(enableAfter: Boolean) {
+        val fieldNew = newPinField(R.string.pin_new_hint)
+        val fieldConfirm = newPinField(R.string.pin_confirm_hint)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pin_set_title)
+            .setView(pinFieldContainer(fieldNew, fieldConfirm))
+            .setPositiveButton(R.string.btn_save) { _, _ ->
+                val pin = fieldNew.text?.toString()?.trim().orEmpty()
+                val confirm = fieldConfirm.text?.toString()?.trim().orEmpty()
+                when {
+                    !isValidPinFormat(pin) -> {
+                        toast(getString(R.string.pin_invalid_format))
+                        if (enableAfter) refreshPinUI()
+                    }
+                    pin != confirm -> {
+                        toast(getString(R.string.pin_mismatch))
+                        if (enableAfter) refreshPinUI()
+                    }
+                    else -> {
+                        Session.setPin(pin)
+                        if (enableAfter) Session.setPinEnabled(true)
+                        // The user just proved knowledge of the PIN.
+                        AppLock.unlocked = true
+                        toast(getString(R.string.pin_saved))
+                        refreshPinUI()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel) { _, _ -> refreshPinUI() }
+            .setOnCancelListener { refreshPinUI() }
+            .show()
+    }
+
+    /** Asks for the current PIN; runs [onVerified] only when it matches. */
+    private fun showVerifyPinDialog(titleRes: Int, onVerified: () -> Unit) {
+        val field = newPinField(R.string.pin_current_hint)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(titleRes)
+            .setView(pinFieldContainer(field))
+            .setPositiveButton(R.string.btn_save) { _, _ ->
+                val pin = field.text?.toString()?.trim().orEmpty()
+                if (Session.verifyPin(pin)) {
+                    onVerified()
+                } else {
+                    toast(getString(R.string.lock_wrong_pin))
+                    refreshPinUI()
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel) { _, _ -> refreshPinUI() }
+            .setOnCancelListener { refreshPinUI() }
+            .show()
+    }
+
+    // ---------- File backup & restore (Settings) ----------
+
+    private fun startBackupExport() {
+        val stamp = java.time.LocalDate.now()
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
+        try {
+            backupCreateLauncher.launch("saifculus-backup-$stamp.json")
+        } catch (e: Exception) {
+            toast(getString(R.string.backup_failed))
+        }
+    }
+
+    private fun writeBackupTo(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) { repository.buildBackupJson() }
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        out.write(json.toString(2).toByteArray(Charsets.UTF_8))
+                    } ?: throw java.io.IOException("no output stream")
+                }
+                toast(getString(R.string.backup_done))
+            } catch (e: Exception) {
+                toast(getString(R.string.backup_failed))
+            }
+        }
+    }
+
+    private fun restoreBackupFrom(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        input.readBytes().toString(Charsets.UTF_8)
+                    } ?: throw java.io.IOException("no input stream")
+                }
+                val root = org.json.JSONObject(text)
+                val result = withContext(Dispatchers.IO) {
+                    repository.restoreFromBackup(root)
+                }
+                MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(R.string.backup_restore_done_title)
+                    .setMessage(
+                        getString(
+                            R.string.backup_restore_done_message,
+                            result.transactions, result.categories
+                        )
+                    )
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            } catch (e: Exception) {
+                MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(R.string.backup_restore_failed_title)
+                    .setMessage(R.string.backup_restore_failed_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+    }
+
+    // ---------- In-app update check ----------
+
+    /**
+     * Once per 24 hours, quietly asks the server for the latest version.
+     * Any failure (offline, endpoint not deployed yet, bad body) is silent.
+     * A newer version is offered at most once per version code; the app is
+     * never blocked by the offer.
+     */
+    private fun maybeCheckForUpdate() {
+        val now = System.currentTimeMillis()
+        if (now - Session.lastUpdateCheck() < UPDATE_CHECK_INTERVAL_MS) return
+        Session.setLastUpdateCheck(now)
+        ApiClient.checkVersion { json ->
+            if (json == null) return@checkVersion
+            val code = json.optInt("code", 0)
+            val name = json.optString("name", "")
+            val url = json.optString("url", "")
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val currentCode = try {
+                    @Suppress("DEPRECATION")
+                    packageManager.getPackageInfo(packageName, 0).versionCode
+                } catch (e: Exception) {
+                    0
+                }
+                if (code <= currentCode) return@runOnUiThread
+                if (code == Session.dismissedUpdateCode()) return@runOnUiThread
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.update_title)
+                    .setMessage(getString(R.string.update_message, name.ifEmpty { code.toString() }))
+                    .setPositiveButton(R.string.update_download) { _, _ ->
+                        Session.setDismissedUpdateCode(code)
+                        val target = url.takeIf {
+                            it.startsWith("https://") || it.startsWith("http://")
+                        } ?: UPDATE_FALLBACK_URL
+                        try {
+                            startActivity(
+                                Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target))
+                            )
+                        } catch (e: Exception) {
+                            // No browser: the offer simply goes away.
+                        }
+                    }
+                    .setNegativeButton(R.string.update_later) { _, _ ->
+                        Session.setDismissedUpdateCode(code)
+                    }
+                    .show()
+            }
+        }
+    }
+
     // ---------- Account / sync ----------
 
     private fun refreshAccountUI() {
@@ -789,5 +1117,11 @@ class MainActivity : BaseActivity() {
         private const val TAB_TRANSACTIONS = 1
         private const val TAB_STATS = 2
         private const val TAB_SETTINGS = 3
+
+        /** Update check runs at most once per 24 hours. */
+        private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
+
+        /** Where the update dialog sends users when version.php gives no URL. */
+        private const val UPDATE_FALLBACK_URL = "https://culus.saif.info.bd"
     }
 }
