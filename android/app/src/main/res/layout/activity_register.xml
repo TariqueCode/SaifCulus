@@ -58,7 +58,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:adjustViewBounds="true"
+            android:background="@drawable/bg_logo_panel"
             android:contentDescription="@string/cd_logo"
+            android:padding="4dp"
             android:src="@drawable/logo_splash" />
 
         <TextView
