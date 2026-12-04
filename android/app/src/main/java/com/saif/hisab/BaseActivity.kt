@@ -50,8 +50,29 @@ abstract class BaseActivity : AppCompatActivity() {
             if (bengali) R.style.Theme_SaifCulus_Pink_Bn else R.style.Theme_SaifCulus_Pink
         Session.COLOR_PURPLE ->
             if (bengali) R.style.Theme_SaifCulus_Purple_Bn else R.style.Theme_SaifCulus_Purple
+        Session.COLOR_GLASS ->
+            if (bengali) R.style.Theme_SaifCulus_Glass_Bn else R.style.Theme_SaifCulus_Glass
         else ->
             if (bengali) R.style.Theme_SaifCulus_Bn else R.style.Theme_SaifCulus
+    }
+
+    /** Color resource of the active theme's deepest shade (status tone). */
+    protected fun statusColorRes(colorTheme: Int): Int = when (colorTheme) {
+        Session.COLOR_RED -> R.color.red_status
+        Session.COLOR_BLUE -> R.color.blue_status
+        Session.COLOR_GREEN -> R.color.green_status
+        Session.COLOR_YELLOW -> R.color.yellow_status
+        Session.COLOR_PINK -> R.color.pink_status
+        Session.COLOR_PURPLE -> R.color.purple_status
+        Session.COLOR_GLASS -> R.color.glass_status
+        else -> R.color.primary_dark
+    }
+
+    /** Resolves a Material theme attribute (e.g. colorPrimary) to a color int. */
+    protected fun themeColor(attrRes: Int): Int {
+        val tv = android.util.TypedValue()
+        theme.resolveAttribute(attrRes, tv, true)
+        return tv.data
     }
 
     /**
