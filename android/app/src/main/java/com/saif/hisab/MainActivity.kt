@@ -164,10 +164,6 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Permanent brand band: this screen's status bar always matches the
-        // band's top color (themes keep status-bar icons light throughout),
-        // so the band is seamless to the very top on every theme and mode.
-        window.statusBarColor = ContextCompat.getColor(this, R.color.topbar_status)
 
         // Top bar: sync icon button + profile avatar (→ profile screen).
         btnSyncTop = findViewById(R.id.btnSyncTop)
@@ -178,6 +174,7 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.layoutAvatar).setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
+        applyThemeBand()
 
         navBar = findViewById(R.id.navBar)
         swipeRefresh = findViewById(R.id.swipeRefresh)
@@ -753,7 +750,8 @@ class MainActivity : BaseActivity() {
         ThemeSwatch(Session.COLOR_GREEN, R.color.green_primary, R.string.theme_green),
         ThemeSwatch(Session.COLOR_YELLOW, R.color.yellow_primary, R.string.theme_yellow),
         ThemeSwatch(Session.COLOR_PINK, R.color.pink_primary, R.string.theme_pink),
-        ThemeSwatch(Session.COLOR_PURPLE, R.color.purple_primary, R.string.theme_purple)
+        ThemeSwatch(Session.COLOR_PURPLE, R.color.purple_primary, R.string.theme_purple),
+        ThemeSwatch(Session.COLOR_GLASS, R.color.glass_primary, R.string.theme_glass)
     )
 
     private fun buildSwatches() {
@@ -803,6 +801,48 @@ class MainActivity : BaseActivity() {
             }
             layoutSwatches.addView(holder)
         }
+    }
+
+    /**
+     * Theme-driven top band (v3.2.14): the band gradient, the status bar
+     * and the sync icon all take the ACTIVE color theme. Light mode gets a
+     * pale tint of the theme with DARK status-bar icons; dark mode gets
+     * the theme's deep shades with light icons — the status icons stay
+     * clearly visible in both modes (the old fixed pale bar with white
+     * icons was the invisible-status-icons bug).
+     */
+    private fun applyThemeBand() {
+        val night = (resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val primary = themeColor(com.google.android.material.R.attr.colorPrimary)
+        val container = themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
+        val status = ContextCompat.getColor(this, statusColorRes(Session.colorTheme()))
+        val top: Int
+        val stops: IntArray
+        if (night) {
+            top = status
+            stops = intArrayOf(status, container, primary)
+        } else {
+            top = androidx.core.graphics.ColorUtils.blendARGB(primary, Color.WHITE, 0.88f)
+            stops = intArrayOf(
+                top, container,
+                androidx.core.graphics.ColorUtils.blendARGB(primary, Color.WHITE, 0.45f)
+            )
+        }
+        val gradient = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, stops)
+        val line = GradientDrawable().apply { setColor(primary) }
+        val band = android.graphics.drawable.LayerDrawable(arrayOf(gradient, line))
+        band.setLayerGravity(1, android.view.Gravity.BOTTOM)
+        band.setLayerSize(1, -1, dp(2))
+        findViewById<View>(R.id.toolbar).background = band
+        window.statusBarColor = top
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+            .isAppearanceLightStatusBars = !night
+        (btnSyncTop as? android.widget.ImageButton)?.setColorFilter(
+            if (night) Color.WHITE
+            else themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
+        )
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
