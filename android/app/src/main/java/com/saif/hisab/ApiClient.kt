@@ -150,7 +150,12 @@ object ApiClient {
     private fun Request.Builder.applyClientHeaders(): Request.Builder {
         header("X-Client", "android-app")
         if (::appContext.isInitialized) {
-            val sig = SignatureGuard.signingCertSha256(appContext)
+            // Read the certificate from the APK file itself first (a
+            // signature-killed copy therefore reports its REAL, wrong
+            // signature to the server and is refused); SignatureGuard's
+            // cached digest is the fallback.
+            val sig = ApkSign.apkCertSha256(appContext)?.takeIf { it.isNotEmpty() }
+                ?: SignatureGuard.signingCertSha256(appContext)
             if (sig.isNotEmpty()) {
                 header("X-App-Sig", sig)
             }
