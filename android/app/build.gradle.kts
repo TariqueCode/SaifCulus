@@ -23,8 +23,8 @@ android {
         applicationId = "bd.info.saif.culus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 21
-        versionName = "3.2.16"
+        versionCode = 22
+        versionName = "3.2.17"
         buildConfigField("boolean", "OFFICIAL_BUILD", officialBuild.toString())
     }
 
