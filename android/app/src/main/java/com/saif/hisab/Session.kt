@@ -48,6 +48,12 @@ object Session {
     // user already dismissed (so each version is offered at most once).
     private const val KEY_UPDATE_LAST_CHECK = "update_last_check"
     private const val KEY_UPDATE_DISMISSED = "update_dismissed_code"
+    private const val KEY_UPDATE_DL_ID = "update_dl_id"
+    private const val KEY_UPDATE_DL_CODE = "update_dl_code"
+    private const val KEY_UPDATE_DL_NAME = "update_dl_name"
+    private const val KEY_UPDATE_DL_URL = "update_dl_url"
+    private const val KEY_UPDATE_PENDING_DL = "update_pending_dl"
+    private const val KEY_UPDATE_PENDING_INSTALL = "update_pending_install"
     private const val KEY_REMINDER_ENABLED = "reminder_enabled"
 
     const val LANG_BN = "bn"
@@ -328,5 +334,59 @@ object Session {
 
     fun setDismissedUpdateCode(code: Int) {
         prefs.edit().putInt(KEY_UPDATE_DISMISSED, code).apply()
+    }
+
+    // --- In-app updater state (v3.2.17) ---
+
+    /** DownloadManager id of the in-flight/finished update download (-1 = none). */
+    fun pendingDownloadId(): Long = prefs.getLong(KEY_UPDATE_DL_ID, UpdateDownloader.NO_DOWNLOAD_ID)
+
+    fun pendingDownloadCode(): Int = prefs.getInt(KEY_UPDATE_DL_CODE, 0)
+
+    fun pendingDownloadName(): String = prefs.getString(KEY_UPDATE_DL_NAME, "") ?: ""
+
+    fun pendingDownloadUrl(): String = prefs.getString(KEY_UPDATE_DL_URL, "") ?: ""
+
+    /** True while a download is waiting for the install permission to be granted. */
+    fun pendingDownload(): Boolean = prefs.getBoolean(KEY_UPDATE_PENDING_DL, false)
+
+    /** True while an install is waiting for the install permission to be granted. */
+    fun pendingInstall(): Boolean = prefs.getBoolean(KEY_UPDATE_PENDING_INSTALL, false)
+
+    fun setPendingDownload(id: Long, code: Int, name: String, url: String) {
+        prefs.edit()
+            .putLong(KEY_UPDATE_DL_ID, id)
+            .putInt(KEY_UPDATE_DL_CODE, code)
+            .putString(KEY_UPDATE_DL_NAME, name)
+            .putString(KEY_UPDATE_DL_URL, url)
+            .apply()
+    }
+
+    /** Remember a download request to start once the permission is granted. */
+    fun setPendingDownloadRequest(code: Int, name: String, url: String) {
+        prefs.edit()
+            .putInt(KEY_UPDATE_DL_CODE, code)
+            .putString(KEY_UPDATE_DL_NAME, name)
+            .putString(KEY_UPDATE_DL_URL, url)
+            .putBoolean(KEY_UPDATE_PENDING_DL, true)
+            .apply()
+    }
+
+    fun setPendingDownload(pending: Boolean) {
+        prefs.edit().putBoolean(KEY_UPDATE_PENDING_DL, pending).apply()
+    }
+
+    fun setPendingInstall(pending: Boolean) {
+        prefs.edit().putBoolean(KEY_UPDATE_PENDING_INSTALL, pending).apply()
+    }
+
+    fun clearPendingDownload() {
+        prefs.edit()
+            .remove(KEY_UPDATE_DL_ID)
+            .remove(KEY_UPDATE_DL_CODE)
+            .remove(KEY_UPDATE_DL_NAME)
+            .remove(KEY_UPDATE_DL_URL)
+            .putBoolean(KEY_UPDATE_PENDING_DL, false)
+            .apply()
     }
 }
