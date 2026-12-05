@@ -1,6 +1,10 @@
 package com.saif.hisab
 
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.widget.addTextChangedListener
@@ -38,6 +43,7 @@ import com.saif.hisab.data.TransactionEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -108,6 +114,22 @@ class MainActivity : BaseActivity() {
     private lateinit var tvCompareIncome: TextView
     private lateinit var tvCompareExpense: TextView
     private lateinit var tvBiometricHint: TextView
+
+    // In-app updater (v3.2.17): progress dialog + completion receiver.
+    private var updateProgressDialog: AlertDialog? = null
+    private var updateProgressBar: LinearProgressIndicator? = null
+    private var updateProgressText: TextView? = null
+    private var updatePollJob: Job? = null
+    private var updateInstallFiredForId: Long = UpdateDownloader.NO_DOWNLOAD_ID
+    private var updateReceiverRegistered = false
+    private val updateDownloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != DownloadManager.ACTION_DOWNLOAD_COMPLETE) return
+            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+            if (id == -1L || id != Session.pendingDownloadId()) return
+            onUpdateDownloadFinished(id)
+        }
+    }
 
     // File backup (Storage Access Framework): create-document for export,
     // open-document for restore. Registered before onCreate, as required.
@@ -359,6 +381,18 @@ class MainActivity : BaseActivity() {
 
         // In-app update check (throttled to once per 24h, silent on failure).
         maybeCheckForUpdate()
+
+        // In-app updater (v3.2.17): listen for download completion and
+        // resume a download that finished while the app was closed.
+        val updateFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(updateDownloadReceiver, updateFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(updateDownloadReceiver, updateFilter)
+        }
+        updateReceiverRegistered = true
+        resumePendingUpdateDownload()
     }
 
     override fun onResume() {
@@ -368,6 +402,28 @@ class MainActivity : BaseActivity() {
         // Biometric availability can change while away (enrolled in the
         // phone's system settings): keep the toggle state honest.
         refreshPinUI()
+        // In-app updater: back from the unknown-sources settings screen?
+        if (Session.pendingDownload() && UpdateDownloader.canInstall(this)) {
+            val code = Session.pendingDownloadCode()
+            val name = Session.pendingDownloadName()
+            val url = Session.pendingDownloadUrl()
+            Session.setPendingDownload(false)
+            if (code > 0 && url.isNotEmpty()) beginInAppDownload(code, name, url)
+        }
+        if (Session.pendingInstall() && UpdateDownloader.canInstall(this)) {
+            val code = Session.pendingDownloadCode()
+            if (code > 0) UpdateDownloader.installApk(this, code)
+        }
+    }
+
+    override fun onDestroy() {
+        updatePollJob?.cancel()
+        updateProgressDialog?.dismiss()
+        if (updateReceiverRegistered) {
+            runCatching { unregisterReceiver(updateDownloadReceiver) }
+            updateReceiverRegistered = false
+        }
+        super.onDestroy()
     }
 
     // ---------- Tabs ----------
@@ -1150,22 +1206,207 @@ class MainActivity : BaseActivity() {
                     .setMessage(getString(R.string.update_message, name.ifEmpty { code.toString() }))
                     .setPositiveButton(R.string.update_download) { _, _ ->
                         Session.setDismissedUpdateCode(code)
-                        val target = url.takeIf {
-                            it.startsWith("https://") || it.startsWith("http://")
-                        } ?: UPDATE_FALLBACK_URL
-                        try {
-                            startActivity(
-                                Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target))
-                            )
-                        } catch (e: Exception) {
-                            // No browser: the offer simply goes away.
-                        }
+                        beginInAppDownload(code, name, resolveApkUrl(json, url))
                     }
                     .setNegativeButton(R.string.update_later) { _, _ ->
                         Session.setDismissedUpdateCode(code)
                     }
                     .show()
             }
+        }
+    }
+
+    // ---------- In-app updater (v3.2.17) ----------
+
+    /** Direct APK link: version.php "apk" wins; else derive from the download page URL. */
+    private fun resolveApkUrl(json: org.json.JSONObject, pageUrl: String): String {
+        val apk = json.optString("apk", "")
+        if (apk.startsWith("https://") || apk.startsWith("http://")) return apk
+        val page = pageUrl.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            ?: UPDATE_FALLBACK_URL
+        val base = page.trimEnd('/')
+        return if (base.endsWith("/download")) "$base/saifculus.apk"
+        else UpdateDownloader.DIRECT_APK_URL
+    }
+
+    /** Starts the in-app APK download (or the one-time permission flow). */
+    private fun beginInAppDownload(code: Int, name: String, apkUrl: String) {
+        if (!UpdateDownloader.canInstall(this)) {
+            // Remember the request: on return from settings, onResume starts it.
+            Session.setPendingDownloadRequest(code, name, apkUrl)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.update_allow_install_title)
+                .setMessage(R.string.update_allow_install_message)
+                .setPositiveButton(R.string.update_open_settings) { _, _ ->
+                    UpdateDownloader.openUnknownSourcesSettings(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        val id = UpdateDownloader.startDownload(this, apkUrl, code, name)
+        if (id == null) {
+            // No DownloadManager on this device: fall back to the browser.
+            openDownloadPage(apkUrl)
+            return
+        }
+        updateInstallFiredForId = UpdateDownloader.NO_DOWNLOAD_ID
+        showUpdateProgressDialog(code, name, id)
+    }
+
+    private fun openDownloadPage(apkUrl: String) {
+        val target = apkUrl.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            ?: UPDATE_FALLBACK_URL
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target)))
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.update_download_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showUpdateProgressDialog(code: Int, name: String, id: Long) {
+        updatePollJob?.cancel()
+        val progressBar = LinearProgressIndicator(this).apply {
+            isIndeterminate = false
+            max = 100
+            progress = 0
+        }
+        val percentText = TextView(this).apply {
+            text = getString(R.string.update_downloading_percent, 0)
+            setPadding(0, 12, 0, 0)
+        }
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+            addView(
+                progressBar,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+            addView(percentText)
+        }
+        updateProgressBar = progressBar
+        updateProgressText = percentText
+        updateProgressDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_downloading_title)
+            .setMessage(name)
+            .setView(layout)
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                updatePollJob?.cancel()
+                UpdateDownloader.cancelDownload(this, id)
+                Toast.makeText(this, R.string.update_download_cancelled, Toast.LENGTH_SHORT).show()
+            }
+            // Back / tap-outside only hides this dialog — the download keeps
+            // running (progress stays in the notification shade) and the
+            // installer opens by itself when it finishes.
+            .setCancelable(true)
+            .setOnCancelListener { updatePollJob?.cancel() }
+            .show()
+        updatePollJob = lifecycleScope.launch {
+            while (true) {
+                val st = withContext(Dispatchers.IO) {
+                    UpdateDownloader.queryStatus(this@MainActivity, id)
+                }
+                if (st == null) break
+                if (st.progressPercent >= 0) {
+                    updateProgressBar?.progress = st.progressPercent
+                    updateProgressText?.text =
+                        getString(R.string.update_downloading_percent, st.progressPercent)
+                }
+                if (st.isSuccessful) {
+                    onUpdateDownloadFinished(id)
+                    break
+                }
+                if (st.isFailed) {
+                    updatePollJob?.cancel()
+                    updateProgressDialog?.dismiss()
+                    updateProgressDialog = null
+                    Session.clearPendingDownload()
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.update_download_failed,
+                        Toast.LENGTH_LONG
+                    ).show()
+                    break
+                }
+                delay(500)
+            }
+        }
+    }
+
+    /** Download finished (receiver or poller): dismiss progress, open the installer. */
+    private fun onUpdateDownloadFinished(id: Long) {
+        if (updateInstallFiredForId == id) return
+        updateInstallFiredForId = id
+        updatePollJob?.cancel()
+        updateProgressDialog?.dismiss()
+        updateProgressDialog = null
+        val code = Session.pendingDownloadCode()
+        if (code <= 0) return
+        if (!UpdateDownloader.canInstall(this)) {
+            // Permission still missing: ask once, install on return.
+            Session.setPendingInstall(true)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.update_allow_install_title)
+                .setMessage(R.string.update_allow_install_message)
+                .setPositiveButton(R.string.update_open_settings) { _, _ ->
+                    UpdateDownloader.openUnknownSourcesSettings(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        if (!UpdateDownloader.installApk(this, code)) {
+            Session.clearPendingDownload()
+            Toast.makeText(this, R.string.update_download_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** A download that finished while the app was closed: offer the install now. */
+    private fun resumePendingUpdateDownload() {
+        val id = Session.pendingDownloadId()
+        if (id == UpdateDownloader.NO_DOWNLOAD_ID) return
+        val st = UpdateDownloader.queryStatus(this, id) ?: run {
+            Session.clearPendingDownload()
+            return
+        }
+        when {
+            st.isSuccessful -> {
+                val code = Session.pendingDownloadCode()
+                val name = Session.pendingDownloadName()
+                if (code <= 0) {
+                    Session.clearPendingDownload()
+                    return
+                }
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.update_downloaded_title)
+                    .setMessage(
+                        getString(R.string.update_downloaded_message, name.ifEmpty { code.toString() })
+                    )
+                    .setPositiveButton(R.string.update_install_now) { _, _ ->
+                        if (!UpdateDownloader.canInstall(this)) {
+                            Session.setPendingInstall(true)
+                            UpdateDownloader.openUnknownSourcesSettings(this)
+                        } else {
+                            UpdateDownloader.installApk(this, code)
+                        }
+                    }
+                    .setNegativeButton(R.string.update_later) { _, _ ->
+                        Session.clearPendingDownload()
+                    }
+                    .show()
+            }
+            st.isFailed -> {
+                Session.clearPendingDownload()
+                Toast.makeText(this, R.string.update_download_failed, Toast.LENGTH_LONG).show()
+            }
+            // Still downloading (e.g. the app was killed mid-download): show
+            // the progress dialog again so the user sees it finish.
+            else -> showUpdateProgressDialog(
+                Session.pendingDownloadCode(), Session.pendingDownloadName(), id
+            )
         }
     }
 
