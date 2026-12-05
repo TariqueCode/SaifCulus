@@ -271,6 +271,16 @@
     <string name="update_message">A new version of SaifCulus is available (%1$s). Download it from our website to get the latest features and fixes.</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading_percent">Downloaded %1$d%%</string>
+    <string name="update_downloaded_title">Download complete</string>
+    <string name="update_downloaded_message">SaifCulus %1$s is downloaded and ready to install.</string>
+    <string name="update_install_now">Install now</string>
+    <string name="update_download_failed">Download failed. Please try again.</string>
+    <string name="update_download_cancelled">Download cancelled</string>
+    <string name="update_allow_install_title">Allow installing updates</string>
+    <string name="update_allow_install_message">To install the update, allow SaifCulus to install apps from this source. This is a one-time system setting — after that, updates install from inside the app.</string>
+    <string name="update_open_settings">Open settings</string>
 
     <!-- Default categories -->
     <string-array name="categories_income">
