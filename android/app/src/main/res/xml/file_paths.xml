@@ -3,4 +3,10 @@
     <cache-path
         name="exports"
         path="exports/" />
+    <!-- In-app updater (v3.2.17): the downloaded APK lives in the app's
+         private external Downloads dir, served to the installer via
+         FileProvider. -->
+    <external-files-path
+        name="updates"
+        path="Download/" />
 </paths>
