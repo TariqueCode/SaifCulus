@@ -271,6 +271,16 @@
     <string name="update_message">SaifCulus-এর নতুন সংস্করণ (%1$s) পাওয়া যাচ্ছে। সর্বশেষ ফিচার ও সংশোধন পেতে আমাদের ওয়েবসাইট থেকে ডাউনলোড করুন।</string>
     <string name="update_download">ডাউনলোড</string>
     <string name="update_later">পরে</string>
+    <string name="update_downloading_title">আপডেট ডাউনলোড হচ্ছে</string>
+    <string name="update_downloading_percent">ডাউনলোড হয়েছে %1$d%%</string>
+    <string name="update_downloaded_title">ডাউনলোড শেষ</string>
+    <string name="update_downloaded_message">SaifCulus %1$s ডাউনলোড হয়ে গেছে, ইনস্টল করার জন্য প্রস্তুত।</string>
+    <string name="update_install_now">এখন ইনস্টল করুন</string>
+    <string name="update_download_failed">ডাউনলোড হয়নি। আবার চেষ্টা করুন।</string>
+    <string name="update_download_cancelled">ডাউনলোড বাতিল হয়েছে</string>
+    <string name="update_allow_install_title">আপডেট ইনস্টল করার অনুমতি দিন</string>
+    <string name="update_allow_install_message">আপডেট ইনস্টল করতে SaifCulus-কে এই উৎস থেকে অ্যাপ ইনস্টলের অনুমতি দিন। এটি একবারের সিস্টেম সেটিং — এরপর থেকে আপডেট অ্যাপের ভেতর থেকেই ইনস্টল হবে।</string>
+    <string name="update_open_settings">সেটিংস খুলুন</string>
 
     <!-- Default categories -->
     <string-array name="categories_income">
